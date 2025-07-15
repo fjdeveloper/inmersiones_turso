@@ -1,7 +1,19 @@
 ---
 import Privado from "@/layouts/Privado.astro"
+
+import {getLibro} from "@lib/xata.ts"
+
+const libro = await getLibro("idUser")
 ---
 
 <Privado>
   <p class="">Libro</p>
+  {
+    libro.map((item) => (
+      <div class="p-4 rounded-lg shadow-md mb-4">
+        <h2>{item.titulo}</h2>
+      </div>
+    ))
+  }
+
 </Privado>
