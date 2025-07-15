@@ -12,6 +12,6 @@ export default defineConfig({
     plugins: [tailwindcss()],
   },
   integrations: [clerk()],
-  output: 'server',
   adapter: netlify(),
+  output: 'server',
 });

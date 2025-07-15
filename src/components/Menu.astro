@@ -1,0 +1,29 @@
+---
+import { SignedIn, SignedOut, SignInButton, UserButton } from "@clerk/astro/components";
+---
+<header>
+  <nav>
+    <ul class="flex flex-row space-x-4 justify-between items-center">
+      <SignedOut >
+        <li>Logo CLUB PINO MULTIAVENTURA</li>
+        <div class="flex flex-col space-y-4">
+          <div class="flex space-x-4">
+            <li><a href="/" class="hover:underline">Inicio</a></li>
+            <li><a href="/servicios"class="hover:underline">Servicios</a></li>
+            <li><a href="/contacto" class="hover:underline">Contacto</a></li>
+          </div>
+        </div>
+        <div class="flex space-x-4">
+          <li><SignInButton class="hover:underline">Acceso</SignInButton></li>
+          <li><a href="/espera" class="hover:underline">Unirse a lista de espera</a></li>
+        </div>
+      </SignedOut>
+      <SignedIn>
+        <div class="flex space-x-4">
+          <li>Logo CLUB PINO MULTIAVENTURA</li>
+        </div>
+        <li><UserButton /></li>
+      </SignedIn>
+    </ul>
+  </nav>
+</header>
