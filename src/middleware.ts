@@ -1,6 +1,9 @@
 import { clerkMiddleware, createRouteMatcher } from '@clerk/astro/server';
 
-const isProtectedRoute = createRouteMatcher(['/privado/libro']);
+const isProtectedRoute = createRouteMatcher([
+  '/privado/libro',
+  '/privado/nueva',
+]);
 
 export const onRequest = clerkMiddleware((auth, context) => {
   // Check if the request is for a protected route
