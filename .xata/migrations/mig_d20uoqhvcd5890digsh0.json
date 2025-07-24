@@ -1,0 +1,24 @@
+{
+  "done": true,
+  "migration": {
+    "name": "mig_d20uoqhvcd5890digsh0",
+    "operations": [
+      {
+        "add_column": {
+          "table": "Libros",
+          "column": {
+            "name": "fecha",
+            "type": "timestamptz",
+            "comment": "",
+            "nullable": true
+          }
+        }
+      }
+    ]
+  },
+  "migrationType": "pgroll",
+  "name": "mig_d20uoqhvcd5890digsh0",
+  "parent": "mig_d1r3babt63h5rf2um5ng",
+  "schema": "public",
+  "startedAt": "2025-07-24T08:18:52.190899Z"
+}

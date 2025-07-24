@@ -11,3 +11,17 @@ export const XataDb = xata.db;
 export const getLibro = async (userId: string | undefined) => {
   return await XataDb.Libros.select(['xata_id', 'titulo']).getAll();
 };
+
+// inssert inmersion
+export const insertLibro = async (data: {
+  titulo: string;
+  fecha: Date;
+  profundidad: number;
+  duracion: number;
+  notas?: string | undefined;
+}) => {
+  return await XataDb.Libros.create({
+    xata_id: crypto.randomUUID(),
+    ...data,
+  });
+};

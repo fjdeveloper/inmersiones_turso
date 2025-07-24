@@ -1,0 +1,24 @@
+{
+  "done": true,
+  "migration": {
+    "name": "mig_d20up66db41h4clicg2g",
+    "operations": [
+      {
+        "add_column": {
+          "table": "Libros",
+          "column": {
+            "name": "duracion",
+            "type": "int",
+            "comment": "",
+            "nullable": true
+          }
+        }
+      }
+    ]
+  },
+  "migrationType": "pgroll",
+  "name": "mig_d20up66db41h4clicg2g",
+  "parent": "mig_d20up1pvcd5890digsi0",
+  "schema": "public",
+  "startedAt": "2025-07-24T08:19:36.48621Z"
+}

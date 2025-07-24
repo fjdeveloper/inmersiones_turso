@@ -1,0 +1,19 @@
+{
+  "done": true,
+  "migration": {
+    "name": "mig_d20vip0iabkqmbikrjr0",
+    "operations": [
+      {
+        "drop_column": {
+          "table": "Libros",
+          "column": "fecha"
+        }
+      }
+    ]
+  },
+  "migrationType": "pgroll",
+  "name": "mig_d20vip0iabkqmbikrjr0",
+  "parent": "mig_d20upa1vcd5890digsj0",
+  "schema": "public",
+  "startedAt": "2025-07-24T09:14:13.719627Z"
+}
