@@ -9,7 +9,14 @@ export const XataDb = xata.db;
 
 // Tabla Pedidos
 export const getLibro = async (userId: string | undefined) => {
-  return await XataDb.Libros.select(['xata_id', 'titulo']).getAll();
+  return await XataDb.Libros.select([
+    'xata_id',
+    'titulo',
+    'fecha',
+    'profundidad',
+    'duracion',
+    'notas',
+  ]).getAll();
 };
 
 // inssert inmersion

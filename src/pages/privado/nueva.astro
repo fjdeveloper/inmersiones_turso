@@ -3,37 +3,125 @@ import Privado from '@layouts/Privado.astro';
 ---
 
 <Privado>
-  <p class="text-center mb-4 text-white text-lg font-semibold">NUEVA INMERSIÓN</p>
-  <div class="flex justify-center mb-4">
-    <a href="/privado/libro" class="text-blue-400 hover:text-blue-300 underline">Volver al registro de inmersiones</a>
+  <div class="text-center mb-8">
+    <h1 class="text-white text-3xl font-bold mb-2">🤿 NUEVA INMERSIÓN</h1>
+    <p class="text-gray-300">Registra tu nueva aventura submarina</p>
+  </div>
+
+  <div class="flex justify-center mb-8">
+    <a href="/privado/libro" class="inline-flex items-center space-x-2 text-blue-400 hover:text-blue-300 transition-colors duration-200">
+      <span>←</span>
+      <span>Volver al registro de inmersiones</span>
+    </a>
   </div>
 
   <!-- Formulario para recoger datos de la inmersion -->
-  <form id="libro" class="max-w-md mx-auto">
-    <div class="mb-4">
-      <label for="titulo" class="block text-sm font-medium text-gray-200">Título</label>
-      <input type="text" id="titulo" name="titulo"  class="mt-1 block w-full bg-gray-600 border-gray-500 text-white placeholder-gray-400 rounded-md shadow-sm focus:border-blue-400 focus:ring-blue-400">
+  <div class="max-w-2xl mx-auto">
+    <div class="bg-gray-800 border border-gray-600 rounded-xl p-8 shadow-xl">
+      <form id="libro" class="space-y-6">
+      <form id="libro" class="space-y-6">
+        <!-- Título -->
+        <div class="space-y-2">
+          <label for="titulo" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+            <span class="text-blue-400">📝</span>
+            <span>Título de la inmersión</span>
+          </label>
+          <input
+            type="text"
+            id="titulo"
+            name="titulo"
+            required
+            placeholder="Ej: Inmersión en los arrecifes de coral"
+            class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+          >
+        </div>
+
+        <!-- Fecha -->
+        <div class="space-y-2">
+          <label for="fecha" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+            <span class="text-green-400">📅</span>
+            <span>Fecha de la inmersión</span>
+          </label>
+          <input
+            type="date"
+            id="fecha"
+            name="fecha"
+            required
+            class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+          >
+        </div>
+
+        <!-- Profundidad y Duración en fila -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="space-y-2">
+            <label for="profundidad" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+              <span class="text-yellow-400">📏</span>
+              <span>Profundidad máxima</span>
+            </label>
+            <div class="relative">
+              <input
+                type="number"
+                id="profundidad"
+                name="profundidad"
+                min="0"
+                step="0.1"
+                placeholder="0.0"
+                class="w-full px-4 py-3 pr-12 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+              >
+              <span class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm">m</span>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <label for="duracion" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+              <span class="text-purple-400">⏱️</span>
+              <span>Duración total</span>
+            </label>
+            <div class="relative">
+              <input
+                type="number"
+                id="duracion"
+                name="duracion"
+                min="0"
+                step="1"
+                placeholder="45"
+                class="w-full px-4 py-3 pr-12 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+              >
+              <span class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm">min</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notas -->
+        <div class="space-y-2">
+          <label for="notas" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+            <span class="text-orange-400">📋</span>
+            <span>Notas y observaciones</span>
+          </label>
+          <textarea
+            id="notas"
+            name="notas"
+            rows="4"
+            placeholder="Describe lo que viste, las condiciones del agua, equipamiento utilizado, etc."
+            class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200 resize-vertical"
+          ></textarea>
+        </div>
+
+        <!-- Botón de envío -->
+        <div class="pt-4">
+          <button
+            type="submit"
+            class="w-full px-6 py-4 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-opacity-50"
+          >
+            <span class="flex items-center justify-center space-x-2">
+              <span>🤿</span>
+              <span>Registrar Inmersión</span>
+            </span>
+          </button>
+        </div>
+      </form>
     </div>
-    <div class="mb-4">
-      <label for="fecha" class="block text-sm font-medium text-gray-200">Fecha</label>
-      <input type="date" id="fecha" name="fecha"  class="mt-1 block w-full bg-gray-600 border-gray-500 text-white placeholder-gray-400 rounded-md shadow-sm focus:border-blue-400 focus:ring-blue-400">
-    </div>
-    <div class="mb-4">
-      <label for="profundidad" class="block text-sm font-medium text-gray-200">Profundidad (m)</label>
-      <input type="number" id="profundidad" name="profundidad"  class="mt-1 block w-full bg-gray-600 border-gray-500 text-white placeholder-gray-400 rounded-md shadow-sm focus:border-blue-400 focus:ring-blue-400">
-    </div>
-    <div class="mb-4">
-      <label for="duracion" class="block text-sm font-medium text-gray-200">Duración (min)</label>
-      <input type="number" id="duracion" name="duracion"  class="mt-1 block w-full bg-gray-600 border-gray-500 text-white placeholder-gray-400 rounded-md shadow-sm focus:border-blue-400 focus:ring-blue-400">
-    </div>
-    <div class="mb-4">
-      <label for="notas" class="block text-sm font-medium text-gray-200">Notas</label>
-      <textarea id="notas" name="notas" rows="4" class="mt-1 block w-full bg-gray-600 border-gray-500 text-white placeholder-gray-400 rounded-md shadow-sm focus:border-blue-400 focus:ring-blue-400"></textarea>
-    </div>
-    <div class="flex justify-center">
-      <button type="submit" class="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50">Registrar Inmersión</button>
-    </div>
-  </form>
+  </div>
 </Privado>
 
 <script>

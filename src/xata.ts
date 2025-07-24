@@ -27,7 +27,7 @@ const tables = [
     columns: [
       {
         name: "duracion",
-        type: "int",
+        type: "float",
         notNull: false,
         unique: false,
         defaultValue: null,
@@ -51,7 +51,7 @@ const tables = [
       },
       {
         name: "profundidad",
-        type: "int",
+        type: "float",
         notNull: false,
         unique: false,
         defaultValue: null,

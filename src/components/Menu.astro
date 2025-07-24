@@ -5,7 +5,9 @@ import { SignedIn, SignedOut, SignInButton, UserButton } from "@clerk/astro/comp
   <nav>
     <ul class="flex flex-row space-x-4 justify-between items-center">
       <SignedOut >
-        <li>Logo CLUB PINO MULTIAVENTURA</li>
+        <li class="flex items-center">
+          <img src="/GPM_Logo.svg" alt="Club Pino Multiaventura" class="h-20 w-auto">
+        </li>
         <div class="flex flex-col space-y-4">
           <div class="flex space-x-4">
             <li><a href="/" class="hover:underline">Inicio</a></li>
@@ -19,8 +21,10 @@ import { SignedIn, SignedOut, SignInButton, UserButton } from "@clerk/astro/comp
         </div>
       </SignedOut>
       <SignedIn>
-        <div class="flex space-x-4">
-          <li>Logo CLUB PINO MULTIAVENTURA</li>
+        <div class="flex items-center space-x-4">
+          <li class="flex items-center">
+            <img src="/GPM_Logo.svg" alt="Club Pino Multiaventura" class="h-20 w-auto">
+          </li>
         </div>
         <li><UserButton /></li>
       </SignedIn>

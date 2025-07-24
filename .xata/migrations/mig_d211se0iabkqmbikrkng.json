@@ -1,0 +1,19 @@
+{
+  "done": true,
+  "migration": {
+    "name": "mig_d211se0iabkqmbikrkng",
+    "operations": [
+      {
+        "drop_column": {
+          "table": "Libros",
+          "column": "profundidad"
+        }
+      }
+    ]
+  },
+  "migrationType": "pgroll",
+  "name": "mig_d211se0iabkqmbikrkng",
+  "parent": "mig_d20vjc0iabkqmbikrjtg",
+  "schema": "public",
+  "startedAt": "2025-07-24T11:51:21.463344Z"
+}
