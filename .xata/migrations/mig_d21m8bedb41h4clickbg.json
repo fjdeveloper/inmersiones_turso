@@ -1,0 +1,25 @@
+{
+  "done": true,
+  "migration": {
+    "name": "mig_d21m8bedb41h4clickbg",
+    "operations": [
+      {
+        "add_column": {
+          "up": "''",
+          "table": "Libros",
+          "column": {
+            "name": "iduser",
+            "type": "text",
+            "unique": true,
+            "comment": ""
+          }
+        }
+      }
+    ]
+  },
+  "migrationType": "pgroll",
+  "name": "mig_d21m8bedb41h4clickbg",
+  "parent": "mig_d211st0iabkqmbikrkp0",
+  "schema": "public",
+  "startedAt": "2025-07-25T11:02:06.356115Z"
+}

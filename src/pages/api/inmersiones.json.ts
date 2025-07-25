@@ -18,6 +18,7 @@ export const POST: APIRoute = async ({ request }) => {
     // check required fields with Zod
 
     const Registro = z.object({
+      userid: z.string().min(10, 'El usuario no está logueado'),
       titulo: z.string().min(1, 'El título es obligatorio'),
       fecha: z.date().refine((date) => !isNaN(date.getTime()), {
         message: 'Fecha inválida',

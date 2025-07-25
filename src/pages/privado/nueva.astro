@@ -1,5 +1,13 @@
 ---
 import Privado from '@layouts/Privado.astro';
+
+const user = Astro.locals.auth()
+const userId = user?.userId
+
+if (!userId) {
+  // desviamos a la página 500.astro en caso de no estar logueado
+  throw new Error('No tienes permisos para acceder a esta página');
+}
 ---
 
 <Privado>
@@ -19,7 +27,7 @@ import Privado from '@layouts/Privado.astro';
   <div class="max-w-2xl mx-auto">
     <div class="bg-gray-800 border border-gray-600 rounded-xl p-8 shadow-xl">
       <form id="libro" class="space-y-6">
-      <form id="libro" class="space-y-6">
+        <input type="hidden" name="userid" value={userId} />
         <!-- Título -->
         <div class="space-y-2">
           <label for="titulo" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
