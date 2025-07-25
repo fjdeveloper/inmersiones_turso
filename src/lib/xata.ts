@@ -16,7 +16,9 @@ export const getLibro = async (userId: string | undefined) => {
     'profundidad',
     'duracion',
     'notas',
-  ]).getAll();
+  ])
+    .sort('fecha', 'desc')
+    .getAll();
 };
 
 // inssert inmersion

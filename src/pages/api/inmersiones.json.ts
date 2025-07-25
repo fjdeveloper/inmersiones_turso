@@ -30,6 +30,7 @@ export const POST: APIRoute = async ({ request }) => {
         .min(1, 'La duración debe ser un número positivo'),
       notas: z.string().optional(),
     });
+
     const parsedData = Registro.safeParse(body);
     if (!parsedData.success) {
       console.error('Error de validación:', parsedData.error.message);
