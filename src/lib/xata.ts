@@ -41,7 +41,7 @@ export const getLibro = async (userId: string | undefined) => {
     'notas',
   ])
     .filter({ userid })
-    .sort('fecha', 'desc')
+    .sort('numero', 'desc')
     .getAll();
 };
 

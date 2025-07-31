@@ -37,13 +37,18 @@ const libro = await getLibro(userId)
       libro.map((item) => (
         <div class="bg-gray-800 border border-gray-600 rounded-xl p-6 shadow-lg hover:shadow-xl transition-shadow duration-200">
           <div class="flex justify-between items-start mb-4">
-            <h2 class="text-white text-xl font-bold">{item.titulo}</h2>
+            <div class="flex items-center space-x-3">
+              <span class="bg-cyan-600 text-white px-3 py-1 rounded-full text-sm font-bold">
+                #{item.numero}
+              </span>
+              <h2 class="text-white text-xl font-bold">{item.titulo}</h2>
+            </div>
             <span class="bg-blue-600 text-white px-3 py-1 rounded-full text-sm font-medium">
               🤿 Inmersión
             </span>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
             <div class="flex items-center space-x-2">
               <span class="text-blue-400">📅</span>
               <div>
@@ -59,7 +64,15 @@ const libro = await getLibro(userId)
             </div>
 
             <div class="flex items-center space-x-2">
-              <span class="text-green-400">📏</span>
+              <span class="text-green-400">🕐</span>
+              <div>
+                <p class="text-gray-400 text-sm">Hora inicio</p>
+                <p class="text-white font-medium">{item.hora_inicio || 'N/A'}</p>
+              </div>
+            </div>
+
+            <div class="flex items-center space-x-2">
+              <span class="text-yellow-400">📏</span>
               <div>
                 <p class="text-gray-400 text-sm">Profundidad</p>
                 <p class="text-white font-medium">{item.profundidad || 'N/A'} m</p>
@@ -67,13 +80,26 @@ const libro = await getLibro(userId)
             </div>
 
             <div class="flex items-center space-x-2">
-              <span class="text-yellow-400">⏱️</span>
+              <span class="text-purple-400">⏱️</span>
               <div>
                 <p class="text-gray-400 text-sm">Duración</p>
                 <p class="text-white font-medium">{item.duracion || 'N/A'} min</p>
               </div>
             </div>
           </div>
+
+          <!-- Ubicación si está disponible -->
+          {(item.lugar || item.municipio) && (
+            <div class="mb-4 p-3 bg-gray-700 rounded-lg">
+              <div class="flex items-center space-x-2 mb-2">
+                <span class="text-emerald-400">📍</span>
+                <p class="text-gray-400 text-sm">Ubicación</p>
+              </div>
+              <p class="text-gray-200">
+                {[item.lugar, item.municipio, item.provincia, item.pais].filter(Boolean).join(', ')}
+              </p>
+            </div>
+          )}
 
           {item.notas && (
             <div class="mt-4 p-4 bg-gray-700 rounded-lg border-l-4 border-blue-400">
