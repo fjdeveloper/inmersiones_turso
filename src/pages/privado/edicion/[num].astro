@@ -1,6 +1,6 @@
 ---
 import Privado from '@layouts/Privado.astro';
-import { XataDb } from '@lib/xata';
+import { getInmersionByNumero } from '@lib/xata';
 
 const user = Astro.locals.auth()
 const userId = user?.userId
@@ -24,10 +24,7 @@ if (isNaN(numeroInmersion)) {
 }
 
 // Obtener los datos de la inmersión por número de inmersión y usuario
-const inmersion = await XataDb.Libros.filter({
-  numero: numeroInmersion,
-  userid: userId
-}).getFirst();
+const inmersion = await getInmersionByNumero(numeroInmersion, userId);
 
 if (!inmersion) {
   throw new Error('Inmersión no encontrada o no tienes permisos para editarla');
@@ -64,7 +61,7 @@ if (!inmersion) {
     <div class="bg-gray-800 border border-gray-600 rounded-xl p-8 shadow-xl">
       <form id="libro-editar" class="space-y-6">
         <input type="hidden" name="userid" value={userId} />
-        <input type="hidden" name="inmersion_id" value={inmersion.xata_id} />
+        <input type="hidden" name="inmersion_id" value={inmersion.id} />
 
         <!-- Número de inmersión y Fecha -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">

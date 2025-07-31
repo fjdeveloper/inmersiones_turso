@@ -1,6 +1,11 @@
 // post api endpoint to handle inmersiones with xata
 
-import { insertLibro } from '@lib/xata';
+import {
+  insertLibro,
+  getInmersionById,
+  verificarNumeroInmersionDuplicado,
+  updateLibro,
+} from '@lib/xata';
 import type { APIRoute } from 'astro';
 import { z } from 'astro:content';
 
@@ -35,7 +40,6 @@ const createRegistroSchema = () => {
     visibilidad: z.string().optional(),
     corriente: z.string().optional(),
     temperatura: z.coerce.number().optional(),
-    hora_fin: z.string().optional(),
     primera_parada_metros: z.coerce.number().optional(),
     primera_parada_minutos: z.coerce.number().optional(),
     segunda_parada_metros: z.coerce.number().optional(),
@@ -151,10 +155,10 @@ export const PUT: APIRoute = async ({ request }) => {
 
     try {
       // Verificar que la inmersión existe y pertenece al usuario
-      const inmersionExistente = await XataDb.Libros.filter({
-        xata_id: inmersion_id,
-        userid: parsedData.data.userid,
-      }).getFirst();
+      const inmersionExistente = await getInmersionById(
+        inmersion_id,
+        parsedData.data.userid
+      );
 
       if (!inmersionExistente) {
         return new Response(
@@ -170,11 +174,11 @@ export const PUT: APIRoute = async ({ request }) => {
 
       // Verificar si el número de inmersión cambió y ya existe otro con ese número
       if (parsedData.data.numero !== inmersionExistente.numero) {
-        const inmersionConMismoNumero = await XataDb.Libros.filter({
-          numero: parsedData.data.numero,
-          userid: parsedData.data.userid,
-          xata_id: { $ne: inmersion_id }, // Excluir la inmersión actual
-        }).getFirst();
+        const inmersionConMismoNumero = await verificarNumeroInmersionDuplicado(
+          parsedData.data.numero,
+          parsedData.data.userid,
+          inmersion_id
+        );
 
         if (inmersionConMismoNumero) {
           return new Response(
@@ -189,9 +193,10 @@ export const PUT: APIRoute = async ({ request }) => {
       }
 
       // Actualizar la inmersión
-      const inmersionActualizada = await XataDb.Libros.update(inmersion_id, {
-        ...parsedData.data,
-      });
+      const inmersionActualizada = await updateLibro(
+        inmersion_id,
+        parsedData.data
+      );
 
       console.log('Inmersión actualizada:', inmersionActualizada);
 
