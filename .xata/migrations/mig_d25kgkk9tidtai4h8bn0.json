@@ -1,0 +1,24 @@
+{
+  "done": true,
+  "migration": {
+    "name": "mig_d25kgkk9tidtai4h8bn0",
+    "operations": [
+      {
+        "add_column": {
+          "table": "Libros",
+          "column": {
+            "name": "quien_firma",
+            "type": "text",
+            "comment": "",
+            "nullable": true
+          }
+        }
+      }
+    ]
+  },
+  "migrationType": "pgroll",
+  "name": "mig_d25kgkk9tidtai4h8bn0",
+  "parent": "mig_d25kgak9tidtai4h8bm0",
+  "schema": "public",
+  "startedAt": "2025-07-31T10:41:24.578528Z"
+}

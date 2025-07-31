@@ -1,0 +1,24 @@
+{
+  "done": true,
+  "migration": {
+    "name": "mig_d25kfp2h4mgp2ruus6og",
+    "operations": [
+      {
+        "add_column": {
+          "table": "Libros",
+          "column": {
+            "name": "segunda_parada_minutos",
+            "type": "int",
+            "comment": "",
+            "nullable": true
+          }
+        }
+      }
+    ]
+  },
+  "migrationType": "pgroll",
+  "name": "mig_d25kfp2h4mgp2ruus6og",
+  "parent": "mig_d25kc5s9tidtai4h8bhg",
+  "schema": "public",
+  "startedAt": "2025-07-31T10:39:33.416542Z"
+}

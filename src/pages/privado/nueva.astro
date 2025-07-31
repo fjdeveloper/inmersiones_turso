@@ -110,7 +110,6 @@ if (!userId) {
                 type="text"
                 id="lugar"
                 name="lugar"
-                required
                 placeholder="Ej: Muelle de Sardina"
                 class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
               >
@@ -125,7 +124,6 @@ if (!userId) {
                 type="text"
                 id="municipio"
                 name="municipio"
-                required
                 placeholder="Ej: Gáldar"
                 class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
               >
@@ -143,7 +141,6 @@ if (!userId) {
                 type="text"
                 id="provincia"
                 name="provincia"
-                required
                 placeholder="Ej: Las Palmas"
                 value="Las Palmas"
                 class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
@@ -159,7 +156,6 @@ if (!userId) {
                 type="text"
                 id="pais"
                 name="pais"
-                required
                 placeholder="Ej: España"
                 value="España"
                 class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
@@ -201,7 +197,6 @@ if (!userId) {
             <select
               id="tipo"
               name="tipo"
-              required
               class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
             >
               <option value="">Selecciona un tipo</option>
@@ -241,7 +236,6 @@ if (!userId) {
               <select
                 id="desde"
                 name="desde"
-                required
                 class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
               >
                 <option value="">Selecciona origen</option>
@@ -261,7 +255,6 @@ if (!userId) {
               <select
                 id="visibilidad"
                 name="visibilidad"
-                required
                 class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
               >
                 <option value="">Selecciona visibilidad</option>
@@ -279,7 +272,6 @@ if (!userId) {
               <select
                 id="corriente"
                 name="corriente"
-                required
                 class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
               >
                 <option value="">Selecciona corriente</option>
@@ -357,12 +349,13 @@ if (!userId) {
             <div class="space-y-2">
               <label for="hora_inicio" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
                 <span class="text-green-400">🕐</span>
-                <span>Hora de inicio</span>
+                <span>Hora de inicio <span class="text-red-400">*</span></span>
               </label>
               <input
                 type="time"
                 id="hora_inicio"
                 name="hora_inicio"
+                required
                 class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
               >
             </div>

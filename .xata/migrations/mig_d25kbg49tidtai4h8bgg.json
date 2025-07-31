@@ -1,0 +1,24 @@
+{
+  "done": true,
+  "migration": {
+    "name": "mig_d25kbg49tidtai4h8bgg",
+    "operations": [
+      {
+        "add_column": {
+          "table": "Libros",
+          "column": {
+            "name": "primera_parada_metros",
+            "type": "int",
+            "comment": "",
+            "nullable": true
+          }
+        }
+      }
+    ]
+  },
+  "migrationType": "pgroll",
+  "name": "mig_d25kbg49tidtai4h8bgg",
+  "parent": "mig_d25kb42cbod5ts8rbiqg",
+  "schema": "public",
+  "startedAt": "2025-07-31T10:30:26.34148Z"
+}

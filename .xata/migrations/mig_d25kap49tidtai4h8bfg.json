@@ -1,0 +1,24 @@
+{
+  "done": true,
+  "migration": {
+    "name": "mig_d25kap49tidtai4h8bfg",
+    "operations": [
+      {
+        "add_column": {
+          "table": "Libros",
+          "column": {
+            "name": "temperatura",
+            "type": "float",
+            "comment": "",
+            "nullable": true
+          }
+        }
+      }
+    ]
+  },
+  "migrationType": "pgroll",
+  "name": "mig_d25kap49tidtai4h8bfg",
+  "parent": "mig_d25kaa49tidtai4h8beg",
+  "schema": "public",
+  "startedAt": "2025-07-31T10:28:52.429596Z"
+}

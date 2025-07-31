@@ -1,0 +1,24 @@
+{
+  "done": true,
+  "migration": {
+    "name": "mig_d25kg3acbod5ts8rbisg",
+    "operations": [
+      {
+        "add_column": {
+          "table": "Libros",
+          "column": {
+            "name": "tercera_parada_metros",
+            "type": "int",
+            "comment": "",
+            "nullable": true
+          }
+        }
+      }
+    ]
+  },
+  "migrationType": "pgroll",
+  "name": "mig_d25kg3acbod5ts8rbisg",
+  "parent": "mig_d25kfp2h4mgp2ruus6og",
+  "schema": "public",
+  "startedAt": "2025-07-31T10:40:15.091736Z"
+}

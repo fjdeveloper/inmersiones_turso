@@ -1,0 +1,24 @@
+{
+  "done": true,
+  "migration": {
+    "name": "mig_d25k9kqcbod5ts8rbipg",
+    "operations": [
+      {
+        "add_column": {
+          "table": "Libros",
+          "column": {
+            "name": "tipo",
+            "type": "text",
+            "comment": "",
+            "nullable": true
+          }
+        }
+      }
+    ]
+  },
+  "migrationType": "pgroll",
+  "name": "mig_d25k9kqcbod5ts8rbipg",
+  "parent": "mig_d25k9fs9tidtai4h8bcg",
+  "schema": "public",
+  "startedAt": "2025-07-31T10:26:28.172169Z"
+}

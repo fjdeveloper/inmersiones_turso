@@ -1,0 +1,24 @@
+{
+  "done": true,
+  "migration": {
+    "name": "mig_d25k91k9tidtai4h8bbg",
+    "operations": [
+      {
+        "add_column": {
+          "table": "Libros",
+          "column": {
+            "name": "municipio",
+            "type": "text",
+            "comment": "",
+            "nullable": true
+          }
+        }
+      }
+    ]
+  },
+  "migrationType": "pgroll",
+  "name": "mig_d25k91k9tidtai4h8bbg",
+  "parent": "mig_d25k8sqcbod5ts8rbimg",
+  "schema": "public",
+  "startedAt": "2025-07-31T10:25:11.229108Z"
+}
