@@ -251,9 +251,9 @@ if (!userId) {
                 class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
               >
                 <option value="">Selecciona visibilidad</option>
-                <option value="baja">Baja</option>
-                <option value="media">Media</option>
-                <option value="alta">Alta</option>
+                <option value="mala">Mala</option>
+                <option value="buena">Buena</option>
+                <option value="excelente">Excelente</option>
               </select>
             </div>
 
@@ -269,9 +269,9 @@ if (!userId) {
                 class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
               >
                 <option value="">Selecciona corriente</option>
-                <option value="poca">Poca</option>
-                <option value="algo">Algo</option>
-                <option value="mucha">Mucha</option>
+                <option value="debil">Débil</option>
+                <option value="moderada">Moderada</option>
+                <option value="fuerte">Fuerte</option>
               </select>
             </div>
           </div>
@@ -331,6 +331,186 @@ if (!userId) {
                   min="0"
                   step="1"
                   placeholder="45"
+                  class="w-full px-4 py-3 pr-12 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+                >
+                <span class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm">min</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hora de inicio y Hora de fin -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-2">
+              <label for="hora_inicio" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+                <span class="text-green-400">🕐</span>
+                <span>Hora de inicio</span>
+              </label>
+              <input
+                type="time"
+                id="hora_inicio"
+                name="hora_inicio"
+                class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+              >
+            </div>
+
+            <div class="space-y-2">
+              <label for="hora_fin" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+                <span class="text-red-400">🕐</span>
+                <span>Hora de fin</span>
+              </label>
+              <input
+                type="time"
+                id="hora_fin"
+                name="hora_fin"
+                readonly
+                class="w-full px-4 py-3 bg-gray-600 border-2 border-gray-600 text-gray-300 rounded-lg shadow-sm cursor-not-allowed"
+              >
+            </div>
+          </div>
+        </div>
+
+        <!-- PRIMERA PARADA DECO -->
+        <div class="space-y-6">
+          <div class="border-b border-gray-600 pb-2">
+            <h3 class="text-lg font-semibold text-lime-400 flex items-center space-x-2">
+              <span>🛑</span>
+              <span>PRIMERA PARADA DECO</span>
+            </h3>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-2">
+              <label for="primera_parada_metros" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+                <span class="text-lime-400">📏</span>
+                <span>Profundidad (metros)</span>
+              </label>
+              <div class="relative">
+                <input
+                  type="number"
+                  id="primera_parada_metros"
+                  name="primera_parada_metros"
+                  min="0"
+                  step="0.1"
+                  placeholder="0.0"
+                  class="w-full px-4 py-3 pr-12 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+                >
+                <span class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm">m</span>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <label for="primera_parada_minutos" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+                <span class="text-lime-400">⏰</span>
+                <span>Duración (minutos)</span>
+              </label>
+              <div class="relative">
+                <input
+                  type="number"
+                  id="primera_parada_minutos"
+                  name="primera_parada_minutos"
+                  min="0"
+                  step="1"
+                  placeholder="0"
+                  class="w-full px-4 py-3 pr-12 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+                >
+                <span class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm">min</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SEGUNDA PARADA DECO -->
+        <div class="space-y-6">
+          <div class="border-b border-gray-600 pb-2">
+            <h3 class="text-lg font-semibold text-yellow-400 flex items-center space-x-2">
+              <span>🛑</span>
+              <span>SEGUNDA PARADA DECO</span>
+            </h3>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-2">
+              <label for="segunda_parada_metros" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+                <span class="text-yellow-400">📏</span>
+                <span>Profundidad (metros)</span>
+              </label>
+              <div class="relative">
+                <input
+                  type="number"
+                  id="segunda_parada_metros"
+                  name="segunda_parada_metros"
+                  min="0"
+                  step="0.1"
+                  placeholder="0.0"
+                  class="w-full px-4 py-3 pr-12 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+                >
+                <span class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm">m</span>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <label for="segunda_parada_minutos" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+                <span class="text-yellow-400">⏰</span>
+                <span>Duración (minutos)</span>
+              </label>
+              <div class="relative">
+                <input
+                  type="number"
+                  id="segunda_parada_minutos"
+                  name="segunda_parada_minutos"
+                  min="0"
+                  step="1"
+                  placeholder="0"
+                  class="w-full px-4 py-3 pr-12 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+                >
+                <span class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm">min</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TERCERA PARADA DECO -->
+        <div class="space-y-6">
+          <div class="border-b border-gray-600 pb-2">
+            <h3 class="text-lg font-semibold text-orange-400 flex items-center space-x-2">
+              <span>🛑</span>
+              <span>TERCERA PARADA DECO</span>
+            </h3>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-2">
+              <label for="tercera_parada_metros" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+                <span class="text-orange-400">📏</span>
+                <span>Profundidad (metros)</span>
+              </label>
+              <div class="relative">
+                <input
+                  type="number"
+                  id="tercera_parada_metros"
+                  name="tercera_parada_metros"
+                  min="0"
+                  step="0.1"
+                  placeholder="0.0"
+                  class="w-full px-4 py-3 pr-12 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+                >
+                <span class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm">m</span>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <label for="tercera_parada_minutos" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+                <span class="text-orange-400">⏰</span>
+                <span>Duración (minutos)</span>
+              </label>
+              <div class="relative">
+                <input
+                  type="number"
+                  id="tercera_parada_minutos"
+                  name="tercera_parada_minutos"
+                  min="0"
+                  step="1"
+                  placeholder="0"
                   class="w-full px-4 py-3 pr-12 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
                 >
                 <span class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm">min</span>
@@ -416,6 +596,52 @@ if (!userId) {
 </Privado>
 
 <script>
+  // Función para calcular hora de fin
+  function calcularHoraFin() {
+    const horaInicio = document.getElementById('hora_inicio') as HTMLInputElement;
+    const duracion = document.getElementById('duracion') as HTMLInputElement;
+    const horaFin = document.getElementById('hora_fin') as HTMLInputElement;
+
+    if (horaInicio.value && duracion.value) {
+      const [horas, minutos] = horaInicio.value.split(':').map(Number);
+      const duracionMinutos = parseInt(duracion.value);
+
+      // Convertir hora de inicio a minutos totales
+      const minutosInicioTotales = horas * 60 + minutos;
+
+      // Sumar la duración
+      const minutosFinTotales = minutosInicioTotales + duracionMinutos;
+
+      // Convertir de vuelta a horas y minutos (manejo de cambio de día)
+      const horasFinales = Math.floor(minutosFinTotales / 60) % 24;
+      const minutosFinales = minutosFinTotales % 60;
+
+      // Formatear con ceros a la izquierda
+      const horaFinFormateada = `${horasFinales.toString().padStart(2, '0')}:${minutosFinales.toString().padStart(2, '0')}`;
+
+      horaFin.value = horaFinFormateada;
+    } else {
+      horaFin.value = '';
+    }
+  }
+
+  // Esperar a que el DOM esté cargado
+  document.addEventListener('DOMContentLoaded', function() {
+    // Escuchar cambios en hora de inicio y duración
+    const horaInicioInput = document.getElementById('hora_inicio');
+    const duracionInput = document.getElementById('duracion');
+
+    if (horaInicioInput) {
+      horaInicioInput.addEventListener('change', calcularHoraFin);
+      horaInicioInput.addEventListener('input', calcularHoraFin);
+    }
+
+    if (duracionInput) {
+      duracionInput.addEventListener('change', calcularHoraFin);
+      duracionInput.addEventListener('input', calcularHoraFin);
+    }
+  });
+
   const form = document.querySelector('#libro') as HTMLFormElement
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
