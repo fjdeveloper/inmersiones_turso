@@ -29,11 +29,44 @@ if (!userId) {
       <form id="libro" class="space-y-6">
         <input type="hidden" name="userid" value={userId} />
 
+        <!-- Número de inmersión y Fecha -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="space-y-2">
+            <label for="numero" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+              <span class="text-cyan-400">#️⃣</span>
+              <span>Número de inmersión <span class="text-red-400">*</span></span>
+            </label>
+            <input
+              type="number"
+              id="numero"
+              name="numero"
+              min="1"
+              required
+              placeholder="1"
+              class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+            >
+          </div>
+
+          <div class="space-y-2">
+            <label for="fecha" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+              <span class="text-green-400">📅</span>
+              <span>Fecha de la inmersión <span class="text-red-400">*</span></span>
+            </label>
+            <input
+              type="date"
+              id="fecha"
+              name="fecha"
+              required
+              class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+            >
+          </div>
+        </div>
+
         <!-- Título -->
         <div class="space-y-2">
           <label for="titulo" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
             <span class="text-blue-400">📝</span>
-            <span>Título de la inmersión</span>
+            <span>Título de la inmersión <span class="text-red-400">*</span></span>
           </label>
           <input
             type="text"
@@ -41,21 +74,6 @@ if (!userId) {
             name="titulo"
             required
             placeholder="Ej: Inmersión en los arrecifes de coral"
-            class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
-          >
-        </div>
-
-        <!-- Fecha -->
-        <div class="space-y-2">
-          <label for="fecha" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
-            <span class="text-green-400">📅</span>
-            <span>Fecha de la inmersión</span>
-          </label>
-          <input
-            type="date"
-            id="fecha"
-            name="fecha"
-            required
             class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
           >
         </div>
@@ -160,41 +178,23 @@ if (!userId) {
             </h3>
           </div>
 
-          <!-- Número de inmersión y Tipo -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div class="space-y-2">
-              <label for="numero" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
-                <span class="text-cyan-400">#️⃣</span>
-                <span>Número de inmersión</span>
-              </label>
-              <input
-                type="number"
-                id="numero"
-                name="numero"
-                min="1"
-                required
-                placeholder="1"
-                class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
-              >
-            </div>
-
-            <div class="space-y-2">
-              <label for="tipo" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
-                <span class="text-emerald-400">🏷️</span>
-                <span>Tipo de inmersión</span>
-              </label>
-              <select
-                id="tipo"
-                name="tipo"
-                required
-                class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
-              >
-                <option value="">Selecciona un tipo</option>
-                <option value="simple">Simple</option>
-                <option value="sucesiva">Sucesiva</option>
-                <option value="continua">Continua</option>
-              </select>
-            </div>
+          <!-- Tipo de inmersión -->
+          <div class="space-y-2">
+            <label for="tipo" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+              <span class="text-emerald-400">🏷️</span>
+              <span>Tipo de inmersión</span>
+            </label>
+            <select
+              id="tipo"
+              name="tipo"
+              required
+              class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+            >
+              <option value="">Selecciona un tipo</option>
+              <option value="simple">Simple</option>
+              <option value="sucesiva">Sucesiva</option>
+              <option value="continua">Continua</option>
+            </select>
           </div>
 
           <!-- Nitrox y Desde -->
