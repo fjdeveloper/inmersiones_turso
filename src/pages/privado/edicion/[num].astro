@@ -1,0 +1,726 @@
+---
+import Privado from '@layouts/Privado.astro';
+import { XataDb } from '@lib/xata';
+
+const user = Astro.locals.auth()
+const userId = user?.userId
+
+if (!userId) {
+  throw new Error('No tienes permisos para acceder a esta página');
+}
+
+// Obtener el número de inmersión de la ruta dinámica
+const { num } = Astro.params;
+
+if (!num) {
+  return Astro.redirect('/privado/libro');
+}
+
+// Convertir a número
+const numeroInmersion = parseInt(num);
+
+if (isNaN(numeroInmersion)) {
+  throw new Error('Número de inmersión inválido');
+}
+
+// Obtener los datos de la inmersión por número de inmersión y usuario
+const inmersion = await XataDb.Libros.filter({
+  numero: numeroInmersion,
+  userid: userId
+}).getFirst();
+
+if (!inmersion) {
+  throw new Error('Inmersión no encontrada o no tienes permisos para editarla');
+}
+---
+
+<Privado>
+  <div class="text-center mb-8">
+    <h1 class="text-white text-3xl font-bold mb-2">✏️ EDITAR INMERSIÓN</h1>
+    <p class="text-gray-300">Modifica los datos de tu aventura submarina</p>
+  </div>
+
+  <!-- Información sobre campos obligatorios -->
+  <div class="max-w-2xl mx-auto mb-6">
+    <div class="bg-blue-900/30 border border-blue-600/50 rounded-lg p-4">
+      <div class="flex items-center space-x-2">
+        <span class="text-blue-400">ℹ️</span>
+        <span class="text-sm text-blue-100">
+          Los campos marcados con <span class="text-red-400 font-semibold">*</span> son obligatorios y deben completarse para actualizar la inmersión.
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex justify-center mb-8">
+    <a href="/privado/libro" class="inline-flex items-center space-x-2 text-blue-400 hover:text-blue-300 transition-colors duration-200">
+      <span>←</span>
+      <span>Volver al registro de inmersiones</span>
+    </a>
+  </div>
+
+  <!-- Formulario para editar datos de la inmersion -->
+  <div class="max-w-2xl mx-auto">
+    <div class="bg-gray-800 border border-gray-600 rounded-xl p-8 shadow-xl">
+      <form id="libro-editar" class="space-y-6">
+        <input type="hidden" name="userid" value={userId} />
+        <input type="hidden" name="inmersion_id" value={inmersion.xata_id} />
+
+        <!-- Número de inmersión y Fecha -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="space-y-2">
+            <label for="numero" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+              <span class="text-cyan-400">#️⃣</span>
+              <span>Número de inmersión <span class="text-red-400">*</span></span>
+            </label>
+            <input
+              type="number"
+              id="numero"
+              name="numero"
+              min="1"
+              required
+              value={inmersion.numero}
+              class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+            >
+          </div>
+
+          <div class="space-y-2">
+            <label for="fecha" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+              <span class="text-green-400">📅</span>
+              <span>Fecha de la inmersión <span class="text-red-400">*</span></span>
+            </label>
+            <input
+              type="date"
+              id="fecha"
+              name="fecha"
+              required
+              value={inmersion.fecha ? new Date(inmersion.fecha).toISOString().split('T')[0] : ''}
+              class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+            >
+          </div>
+        </div>
+
+        <!-- Título -->
+        <div class="space-y-2">
+          <label for="titulo" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+            <span class="text-blue-400">📝</span>
+            <span>Título de la inmersión <span class="text-red-400">*</span></span>
+          </label>
+          <input
+            type="text"
+            id="titulo"
+            name="titulo"
+            required
+            value={inmersion.titulo}
+            placeholder="Ej: Inmersión en los arrecifes de coral"
+            class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+          >
+        </div>
+
+        <!-- UBICACIÓN -->
+        <div class="space-y-6">
+          <div class="border-b border-gray-600 pb-2">
+            <h3 class="text-lg font-semibold text-emerald-400 flex items-center space-x-2">
+              <span>🌍</span>
+              <span>UBICACIÓN</span>
+            </h3>
+          </div>
+
+          <!-- Lugar y Municipio -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-2">
+              <label for="lugar" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+                <span class="text-red-400">📍</span>
+                <span>Lugar</span>
+              </label>
+              <input
+                type="text"
+                id="lugar"
+                name="lugar"
+                value={inmersion.lugar || ''}
+                placeholder="Ej: Muelle de Sardina"
+                class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+              >
+            </div>
+
+            <div class="space-y-2">
+              <label for="municipio" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+                <span class="text-indigo-400">🏘️</span>
+                <span>Municipio</span>
+              </label>
+              <input
+                type="text"
+                id="municipio"
+                name="municipio"
+                value={inmersion.municipio || ''}
+                placeholder="Ej: Gáldar"
+                class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+              >
+            </div>
+          </div>
+
+          <!-- Provincia y País -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-2">
+              <label for="provincia" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+                <span class="text-green-300">🗺️</span>
+                <span>Provincia</span>
+              </label>
+              <input
+                type="text"
+                id="provincia"
+                name="provincia"
+                value={inmersion.provincia || 'Las Palmas'}
+                placeholder="Ej: Las Palmas"
+                class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+              >
+            </div>
+
+            <div class="space-y-2">
+              <label for="pais" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+                <span class="text-yellow-300">🌍</span>
+                <span>País</span>
+              </label>
+              <input
+                type="text"
+                id="pais"
+                name="pais"
+                value={inmersion.pais || 'España'}
+                placeholder="Ej: España"
+                class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+              >
+            </div>
+          </div>
+
+          <!-- Compañeros -->
+          <div class="space-y-2">
+            <label for="companeros" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+              <span class="text-pink-400">👥</span>
+              <span>Compañeros de buceo</span>
+            </label>
+            <input
+              type="text"
+              id="companeros"
+              name="companeros"
+              value={inmersion.companeros || ''}
+              placeholder="Ej: Ana García, Carlos López"
+              class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+            >
+          </div>
+        </div>
+
+        <!-- DATOS DE LA INMERSIÓN -->
+        <div class="space-y-6">
+          <div class="border-b border-gray-600 pb-2">
+            <h3 class="text-lg font-semibold text-blue-400 flex items-center space-x-2">
+              <span>🤿</span>
+              <span>DATOS DE LA INMERSIÓN</span>
+            </h3>
+          </div>
+
+          <!-- Tipo de inmersión -->
+          <div class="space-y-2">
+            <label for="tipo" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+              <span class="text-emerald-400">🏷️</span>
+              <span>Tipo de inmersión</span>
+            </label>
+            <select
+              id="tipo"
+              name="tipo"
+              class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+            >
+              <option value="">Selecciona un tipo</option>
+              <option value="simple" selected={inmersion.tipo === 'simple'}>Simple</option>
+              <option value="sucesiva" selected={inmersion.tipo === 'sucesiva'}>Sucesiva</option>
+              <option value="continua" selected={inmersion.tipo === 'continua'}>Continua</option>
+            </select>
+          </div>
+
+          <!-- Nitrox e Inmersión desde -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-2">
+              <label for="nitrox" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+                <span class="text-lime-400">🎈</span>
+                <span>Nitrox</span>
+              </label>
+              <input
+                type="text"
+                id="nitrox"
+                name="nitrox"
+                value={inmersion.nitrox || ''}
+                placeholder="Ej: 32%"
+                class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+              >
+            </div>
+
+            <div class="space-y-2">
+              <label for="desde" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+                <span class="text-blue-300">🚢</span>
+                <span>Inmersión desde</span>
+              </label>
+              <select
+                id="desde"
+                name="desde"
+                class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+              >
+                <option value="">Selecciona origen</option>
+                <option value="costa" selected={inmersion.desde === 'costa'}>Costa</option>
+                <option value="barco" selected={inmersion.desde === 'barco'}>Barco</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Visibilidad y Corriente -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-2">
+              <label for="visibilidad" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+                <span class="text-cyan-300">👁️</span>
+                <span>Visibilidad</span>
+              </label>
+              <select
+                id="visibilidad"
+                name="visibilidad"
+                class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+              >
+                <option value="">Selecciona visibilidad</option>
+                <option value="mala" selected={inmersion.visibilidad === 'mala'}>Mala</option>
+                <option value="buena" selected={inmersion.visibilidad === 'buena'}>Buena</option>
+                <option value="excelente" selected={inmersion.visibilidad === 'excelente'}>Excelente</option>
+              </select>
+            </div>
+
+            <div class="space-y-2">
+              <label for="corriente" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+                <span class="text-blue-400">🌊</span>
+                <span>Corriente</span>
+              </label>
+              <select
+                id="corriente"
+                name="corriente"
+                class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+              >
+                <option value="">Selecciona corriente</option>
+                <option value="debil" selected={inmersion.corriente === 'debil'}>Débil</option>
+                <option value="moderada" selected={inmersion.corriente === 'moderada'}>Moderada</option>
+                <option value="fuerte" selected={inmersion.corriente === 'fuerte'}>Fuerte</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Temperatura del agua -->
+          <div class="space-y-2">
+            <label for="temperatura" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+              <span class="text-orange-300">🌡️</span>
+              <span>Temperatura del agua</span>
+            </label>
+            <div class="relative">
+              <input
+                type="number"
+                id="temperatura"
+                name="temperatura"
+                min="0"
+                max="50"
+                step="0.1"
+                value={inmersion.temperatura || ''}
+                placeholder="22.0"
+                class="w-full px-4 py-3 pr-12 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+              >
+              <span class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm">°C</span>
+            </div>
+          </div>
+
+          <!-- Profundidad y Duración -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-2">
+              <label for="profundidad" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+                <span class="text-yellow-400">📏</span>
+                <span>Profundidad máxima</span>
+              </label>
+              <div class="relative">
+                <input
+                  type="number"
+                  id="profundidad"
+                  name="profundidad"
+                  min="0"
+                  step="0.1"
+                  value={inmersion.profundidad || ''}
+                  placeholder="0.0"
+                  class="w-full px-4 py-3 pr-12 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+                >
+                <span class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm">m</span>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <label for="duracion" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+                <span class="text-purple-400">⏱️</span>
+                <span>Duración total</span>
+              </label>
+              <div class="relative">
+                <input
+                  type="number"
+                  id="duracion"
+                  name="duracion"
+                  min="0"
+                  step="1"
+                  value={inmersion.duracion || ''}
+                  placeholder="45"
+                  class="w-full px-4 py-3 pr-12 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+                >
+                <span class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm">min</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hora de inicio y Hora de fin -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-2">
+              <label for="hora_inicio" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+                <span class="text-green-400">🕐</span>
+                <span>Hora de inicio <span class="text-red-400">*</span></span>
+              </label>
+              <input
+                type="time"
+                id="hora_inicio"
+                name="hora_inicio"
+                required
+                value={inmersion.hora_inicio || ''}
+                class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+              >
+            </div>
+
+            <div class="space-y-2">
+              <label for="hora_fin" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+                <span class="text-red-400">🕐</span>
+                <span>Hora de fin</span>
+              </label>
+              <input
+                type="time"
+                id="hora_fin"
+                name="hora_fin"
+                value=''
+                readonly
+                class="w-full px-4 py-3 bg-gray-600 border-2 border-gray-600 text-gray-300 rounded-lg shadow-sm cursor-not-allowed"
+              >
+            </div>
+          </div>
+        </div>
+
+        <!-- PRIMERA PARADA DECO -->
+        <div class="space-y-6">
+          <div class="border-b border-gray-600 pb-2">
+            <h3 class="text-lg font-semibold text-lime-400 flex items-center space-x-2">
+              <span>🛑</span>
+              <span>PRIMERA PARADA DECO</span>
+            </h3>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-2">
+              <label for="primera_parada_metros" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+                <span class="text-lime-400">📏</span>
+                <span>Profundidad (metros)</span>
+              </label>
+              <div class="relative">
+                <input
+                  type="number"
+                  id="primera_parada_metros"
+                  name="primera_parada_metros"
+                  min="0"
+                  step="0.1"
+                  value={inmersion.primera_parada_metros || ''}
+                  placeholder="0.0"
+                  class="w-full px-4 py-3 pr-12 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+                >
+                <span class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm">m</span>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <label for="primera_parada_minutos" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+                <span class="text-lime-400">⏰</span>
+                <span>Duración (minutos)</span>
+              </label>
+              <div class="relative">
+                <input
+                  type="number"
+                  id="primera_parada_minutos"
+                  name="primera_parada_minutos"
+                  min="0"
+                  step="1"
+                  value={inmersion.primera_parada_minutos || ''}
+                  placeholder="0"
+                  class="w-full px-4 py-3 pr-12 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+                >
+                <span class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm">min</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SEGUNDA PARADA DECO -->
+        <div class="space-y-6">
+          <div class="border-b border-gray-600 pb-2">
+            <h3 class="text-lg font-semibold text-yellow-400 flex items-center space-x-2">
+              <span>🛑</span>
+              <span>SEGUNDA PARADA DECO</span>
+            </h3>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-2">
+              <label for="segunda_parada_metros" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+                <span class="text-yellow-400">📏</span>
+                <span>Profundidad (metros)</span>
+              </label>
+              <div class="relative">
+                <input
+                  type="number"
+                  id="segunda_parada_metros"
+                  name="segunda_parada_metros"
+                  min="0"
+                  step="0.1"
+                  value={inmersion.segunda_parada_metros || ''}
+                  placeholder="0.0"
+                  class="w-full px-4 py-3 pr-12 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+                >
+                <span class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm">m</span>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <label for="segunda_parada_minutos" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+                <span class="text-yellow-400">⏰</span>
+                <span>Duración (minutos)</span>
+              </label>
+              <div class="relative">
+                <input
+                  type="number"
+                  id="segunda_parada_minutos"
+                  name="segunda_parada_minutos"
+                  min="0"
+                  step="1"
+                  value={inmersion.segunda_parada_minutos || ''}
+                  placeholder="0"
+                  class="w-full px-4 py-3 pr-12 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+                >
+                <span class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm">min</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TERCERA PARADA DECO -->
+        <div class="space-y-6">
+          <div class="border-b border-gray-600 pb-2">
+            <h3 class="text-lg font-semibold text-orange-400 flex items-center space-x-2">
+              <span>🛑</span>
+              <span>TERCERA PARADA DECO</span>
+            </h3>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-2">
+              <label for="tercera_parada_metros" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+                <span class="text-orange-400">📏</span>
+                <span>Profundidad (metros)</span>
+              </label>
+              <div class="relative">
+                <input
+                  type="number"
+                  id="tercera_parada_metros"
+                  name="tercera_parada_metros"
+                  min="0"
+                  step="0.1"
+                  value={inmersion.tercera_parada_metros || ''}
+                  placeholder="0.0"
+                  class="w-full px-4 py-3 pr-12 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+                >
+                <span class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm">m</span>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <label for="tercera_parada_minutos" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+                <span class="text-orange-400">⏰</span>
+                <span>Duración (minutos)</span>
+              </label>
+              <div class="relative">
+                <input
+                  type="number"
+                  id="tercera_parada_minutos"
+                  name="tercera_parada_minutos"
+                  min="0"
+                  step="1"
+                  value={inmersion.tercera_parada_minutos || ''}
+                  placeholder="0"
+                  class="w-full px-4 py-3 pr-12 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+                >
+                <span class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm">min</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- FIRMA DE VERIFICACIÓN -->
+        <div class="space-y-6">
+          <div class="border-b border-gray-600 pb-2">
+            <h3 class="text-lg font-semibold text-purple-400 flex items-center space-x-2">
+              <span>✍️</span>
+              <span>FIRMA DE VERIFICACIÓN</span>
+            </h3>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-2">
+              <label for="quien_firma" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+                <span class="text-purple-400">👤</span>
+                <span>Quién firma</span>
+              </label>
+              <input
+                type="text"
+                id="quien_firma"
+                name="quien_firma"
+                value={inmersion.quien_firma || ''}
+                placeholder="Nombre del firmante"
+                class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+              >
+            </div>
+
+            <div class="space-y-2">
+              <label for="titulo_firma" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+                <span class="text-purple-400">🏅</span>
+                <span>Título / Certificación</span>
+              </label>
+              <input
+                type="text"
+                id="titulo_firma"
+                name="titulo_firma"
+                value={inmersion.titulo_firma || ''}
+                placeholder="Ej: Divemaster, Instructor"
+                class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+              >
+            </div>
+          </div>
+        </div>
+
+        <!-- OBSERVACIONES -->
+        <div class="space-y-6">
+          <div class="border-b border-gray-600 pb-2">
+            <h3 class="text-lg font-semibold text-indigo-400 flex items-center space-x-2">
+              <span>📝</span>
+              <span>OBSERVACIONES</span>
+            </h3>
+          </div>
+
+          <div class="space-y-2">
+            <label for="notas" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+              <span class="text-indigo-400">💭</span>
+              <span>Notas adicionales</span>
+            </label>
+            <textarea
+              id="notas"
+              name="notas"
+              rows="4"
+              placeholder="Describe lo que viste, condiciones especiales, incidencias..."
+              class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200 resize-vertical"
+            >{inmersion.notas || ''}</textarea>
+          </div>
+        </div>
+
+        <!-- Botones de acción -->
+        <div class="flex flex-col sm:flex-row gap-4 pt-6">
+          <button
+            type="submit"
+            class="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-lg font-semibold transition-colors duration-200 shadow-lg hover:shadow-xl flex items-center justify-center space-x-2"
+          >
+            <span>💾</span>
+            <span>Actualizar Inmersión</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="if(confirm('¿Estás seguro de que quieres eliminar esta inmersión?')) eliminarInmersion()"
+            class="flex-1 bg-red-600 hover:bg-red-700 text-white px-8 py-4 rounded-lg font-semibold transition-colors duration-200 shadow-lg hover:shadow-xl flex items-center justify-center space-x-2"
+          >
+            <span>🗑️</span>
+            <span>Eliminar Inmersión</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</Privado>
+
+<script>
+  // Función para calcular hora de fin
+  function calcularHoraFin() {
+    const horaInicio = document.getElementById('hora_inicio') as HTMLInputElement;
+    const duracion = document.getElementById('duracion') as HTMLInputElement;
+    const horaFin = document.getElementById('hora_fin') as HTMLInputElement;
+
+    if (horaInicio.value && duracion.value) {
+      const [horas, minutos] = horaInicio.value.split(':').map(Number);
+      const duracionMinutos = parseInt(duracion.value);
+
+      const minutosInicioTotales = horas * 60 + minutos;
+      const minutosFinTotales = minutosInicioTotales + duracionMinutos;
+
+      const horasFinales = Math.floor(minutosFinTotales / 60) % 24;
+      const minutosFinales = minutosFinTotales % 60;
+
+      const horaFinFormateada = `${horasFinales.toString().padStart(2, '0')}:${minutosFinales.toString().padStart(2, '0')}`;
+
+      horaFin.value = horaFinFormateada;
+    } else {
+      horaFin.value = '';
+    }
+  }
+
+
+
+  document.addEventListener('DOMContentLoaded', function() {
+    // Escuchar cambios en hora de inicio y duración
+    const horaInicioInput = document.getElementById('hora_inicio');
+    const duracionInput = document.getElementById('duracion');
+
+    if (horaInicioInput) {
+      horaInicioInput.addEventListener('change', calcularHoraFin);
+      horaInicioInput.addEventListener('input', calcularHoraFin);
+    }
+
+    if (duracionInput) {
+      duracionInput.addEventListener('change', calcularHoraFin);
+      duracionInput.addEventListener('input', calcularHoraFin);
+    }
+
+    // Calcular hora fin inicial si ya hay datos
+    calcularHoraFin();
+  });
+
+  // Manejar envío del formulario de edición
+  const form = document.querySelector('#libro-editar') as HTMLFormElement;
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    const formData = new FormData(form);
+    const data = Object.fromEntries(formData);
+
+    const response = await fetch('/api/inmersiones.json', {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(data),
+    });
+
+    const result = await response.json();
+
+    if (response.ok) {
+      alert('Inmersión actualizada con éxito');
+      window.location.href = '/privado/libro';
+    } else {
+      alert(result.message || 'Error al actualizar la inmersión');
+    }
+  });
+</script>

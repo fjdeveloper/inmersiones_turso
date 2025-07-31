@@ -3,6 +3,7 @@ import { clerkMiddleware, createRouteMatcher } from '@clerk/astro/server';
 const isProtectedRoute = createRouteMatcher([
   '/privado/libro',
   '/privado/nueva',
+  '/privado/edicion/(.*)',
   '/api/inmersiones.json',
 ]);
 

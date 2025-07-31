@@ -43,9 +43,11 @@ const libro = await getLibro(userId)
               </span>
               <h2 class="text-white text-xl font-bold">{item.titulo}</h2>
             </div>
-            <span class="bg-blue-600 text-white px-3 py-1 rounded-full text-sm font-medium">
-              🤿 Inmersión
-            </span>
+            <div class="flex items-center space-x-2">
+              <span class="bg-blue-600 text-white px-3 py-1 rounded-full text-sm font-medium">
+                🤿 Inmersión
+              </span>
+            </div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
@@ -107,6 +109,17 @@ const libro = await getLibro(userId)
               <p class="text-gray-200">{item.notas}</p>
             </div>
           )}
+
+          <!-- Botones de acción -->
+          <div class="flex justify-end mt-4 pt-4 border-t border-gray-600">
+            <a
+              href={`/privado/edicion/${item.numero}`}
+              class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors duration-200 flex items-center space-x-2 shadow-md hover:shadow-lg"
+            >
+              <span>📝</span>
+              <span>Editar inmersión</span>
+            </a>
+          </div>
         </div>
       ))
     )}
