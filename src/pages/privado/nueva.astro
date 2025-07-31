@@ -16,6 +16,18 @@ if (!userId) {
     <p class="text-gray-300">Registra tu nueva aventura submarina</p>
   </div>
 
+  <!-- Información sobre campos obligatorios -->
+  <div class="max-w-2xl mx-auto mb-6">
+    <div class="bg-blue-900/30 border border-blue-600/50 rounded-lg p-4">
+      <div class="flex items-center space-x-2">
+        <span class="text-blue-400">ℹ️</span>
+        <span class="text-sm text-blue-100">
+          Los campos marcados con <span class="text-red-400 font-semibold">*</span> son obligatorios y deben completarse para registrar la inmersión.
+        </span>
+      </div>
+    </div>
+  </div>
+
   <div class="flex justify-center mb-8">
     <a href="/privado/libro" class="inline-flex items-center space-x-2 text-blue-400 hover:text-blue-300 transition-colors duration-200">
       <span>←</span>
@@ -133,6 +145,7 @@ if (!userId) {
                 name="provincia"
                 required
                 placeholder="Ej: Las Palmas"
+                value="Las Palmas"
                 class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
               >
             </div>
@@ -148,6 +161,7 @@ if (!userId) {
                 name="pais"
                 required
                 placeholder="Ej: España"
+                value="España"
                 class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
               >
             </div>
@@ -191,7 +205,7 @@ if (!userId) {
               class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
             >
               <option value="">Selecciona un tipo</option>
-              <option value="simple">Simple</option>
+              <option value="simple" selected>Simple</option>
               <option value="sucesiva">Sucesiva</option>
               <option value="continua">Continua</option>
             </select>
@@ -231,7 +245,7 @@ if (!userId) {
                 class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
               >
                 <option value="">Selecciona origen</option>
-                <option value="costa">Costa</option>
+                <option value="costa" selected>Costa</option>
                 <option value="barco">Barco</option>
               </select>
             </div>
@@ -392,6 +406,7 @@ if (!userId) {
                   min="0"
                   step="0.1"
                   placeholder="0.0"
+                  value="5"
                   class="w-full px-4 py-3 pr-12 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
                 >
                 <span class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm">m</span>
@@ -411,6 +426,7 @@ if (!userId) {
                   min="0"
                   step="1"
                   placeholder="0"
+                  value="3"
                   class="w-full px-4 py-3 pr-12 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
                 >
                 <span class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm">min</span>
