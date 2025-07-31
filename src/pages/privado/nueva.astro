@@ -28,6 +28,7 @@ if (!userId) {
     <div class="bg-gray-800 border border-gray-600 rounded-xl p-8 shadow-xl">
       <form id="libro" class="space-y-6">
         <input type="hidden" name="userid" value={userId} />
+
         <!-- Título -->
         <div class="space-y-2">
           <label for="titulo" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
@@ -59,43 +60,325 @@ if (!userId) {
           >
         </div>
 
-        <!-- Profundidad y Duración en fila -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div class="space-y-2">
-            <label for="profundidad" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
-              <span class="text-yellow-400">📏</span>
-              <span>Profundidad máxima</span>
-            </label>
-            <div class="relative">
+        <!-- UBICACIÓN -->
+        <div class="space-y-6">
+          <div class="border-b border-gray-600 pb-2">
+            <h3 class="text-lg font-semibold text-emerald-400 flex items-center space-x-2">
+              <span>🌍</span>
+              <span>UBICACIÓN</span>
+            </h3>
+          </div>
+
+          <!-- Lugar y Municipio -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-2">
+              <label for="lugar" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+                <span class="text-red-400">📍</span>
+                <span>Lugar</span>
+              </label>
               <input
-                type="number"
-                id="profundidad"
-                name="profundidad"
-                min="0"
-                step="0.1"
-                placeholder="0.0"
-                class="w-full px-4 py-3 pr-12 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+                type="text"
+                id="lugar"
+                name="lugar"
+                required
+                placeholder="Ej: Muelle de Sardina"
+                class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
               >
-              <span class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm">m</span>
+            </div>
+
+            <div class="space-y-2">
+              <label for="municipio" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+                <span class="text-indigo-400">🏘️</span>
+                <span>Municipio</span>
+              </label>
+              <input
+                type="text"
+                id="municipio"
+                name="municipio"
+                required
+                placeholder="Ej: Gáldar"
+                class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+              >
             </div>
           </div>
 
+          <!-- Provincia y País -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-2">
+              <label for="provincia" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+                <span class="text-green-300">🗺️</span>
+                <span>Provincia</span>
+              </label>
+              <input
+                type="text"
+                id="provincia"
+                name="provincia"
+                required
+                placeholder="Ej: Las Palmas"
+                class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+              >
+            </div>
+
+            <div class="space-y-2">
+              <label for="pais" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+                <span class="text-yellow-300">🌍</span>
+                <span>País</span>
+              </label>
+              <input
+                type="text"
+                id="pais"
+                name="pais"
+                required
+                placeholder="Ej: España"
+                class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+              >
+            </div>
+          </div>
+
+          <!-- Compañeros -->
           <div class="space-y-2">
-            <label for="duracion" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
-              <span class="text-purple-400">⏱️</span>
-              <span>Duración total</span>
+            <label for="companeros" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+              <span class="text-pink-400">👥</span>
+              <span>Compañeros de buceo</span>
+            </label>
+            <input
+              type="text"
+              id="companeros"
+              name="companeros"
+              placeholder="Ej: Juan Pérez, María García"
+              class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+            >
+          </div>
+        </div>
+
+        <!-- DATOS DE LA INMERSIÓN -->
+        <div class="space-y-6">
+          <div class="border-b border-gray-600 pb-2">
+            <h3 class="text-lg font-semibold text-blue-400 flex items-center space-x-2">
+              <span>🤿</span>
+              <span>DATOS DE LA INMERSIÓN</span>
+            </h3>
+          </div>
+
+          <!-- Número de inmersión y Tipo -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-2">
+              <label for="numero" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+                <span class="text-cyan-400">#️⃣</span>
+                <span>Número de inmersión</span>
+              </label>
+              <input
+                type="number"
+                id="numero"
+                name="numero"
+                min="1"
+                required
+                placeholder="1"
+                class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+              >
+            </div>
+
+            <div class="space-y-2">
+              <label for="tipo" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+                <span class="text-emerald-400">🏷️</span>
+                <span>Tipo de inmersión</span>
+              </label>
+              <select
+                id="tipo"
+                name="tipo"
+                required
+                class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+              >
+                <option value="">Selecciona un tipo</option>
+                <option value="simple">Simple</option>
+                <option value="sucesiva">Sucesiva</option>
+                <option value="continua">Continua</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Nitrox y Desde -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-2">
+              <label for="nitrox" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+                <span class="text-teal-400">⚡</span>
+                <span>% de Nitrox</span>
+              </label>
+              <div class="relative">
+                <input
+                  type="number"
+                  id="nitrox"
+                  name="nitrox"
+                  min="21"
+                  max="100"
+                  step="1"
+                  placeholder="21"
+                  class="w-full px-4 py-3 pr-8 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+                >
+                <span class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm">%</span>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <label for="desde" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+                <span class="text-blue-300">🚢</span>
+                <span>Inmersión desde</span>
+              </label>
+              <select
+                id="desde"
+                name="desde"
+                required
+                class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+              >
+                <option value="">Selecciona origen</option>
+                <option value="costa">Costa</option>
+                <option value="barco">Barco</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Visibilidad y Corriente -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-2">
+              <label for="visibilidad" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+                <span class="text-cyan-300">👁️</span>
+                <span>Visibilidad</span>
+              </label>
+              <select
+                id="visibilidad"
+                name="visibilidad"
+                required
+                class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+              >
+                <option value="">Selecciona visibilidad</option>
+                <option value="baja">Baja</option>
+                <option value="media">Media</option>
+                <option value="alta">Alta</option>
+              </select>
+            </div>
+
+            <div class="space-y-2">
+              <label for="corriente" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+                <span class="text-blue-400">🌊</span>
+                <span>Corriente</span>
+              </label>
+              <select
+                id="corriente"
+                name="corriente"
+                required
+                class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+              >
+                <option value="">Selecciona corriente</option>
+                <option value="poca">Poca</option>
+                <option value="algo">Algo</option>
+                <option value="mucha">Mucha</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Temperatura del agua -->
+          <div class="space-y-2">
+            <label for="temperatura" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+              <span class="text-orange-300">🌡️</span>
+              <span>Temperatura del agua</span>
             </label>
             <div class="relative">
               <input
                 type="number"
-                id="duracion"
-                name="duracion"
+                id="temperatura"
+                name="temperatura"
                 min="0"
-                step="1"
-                placeholder="45"
+                max="50"
+                step="0.1"
+                placeholder="22.0"
                 class="w-full px-4 py-3 pr-12 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
               >
-              <span class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm">min</span>
+              <span class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm">°C</span>
+            </div>
+          </div>
+
+          <!-- Profundidad y Duración -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-2">
+              <label for="profundidad" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+                <span class="text-yellow-400">📏</span>
+                <span>Profundidad máxima</span>
+              </label>
+              <div class="relative">
+                <input
+                  type="number"
+                  id="profundidad"
+                  name="profundidad"
+                  min="0"
+                  step="0.1"
+                  placeholder="0.0"
+                  class="w-full px-4 py-3 pr-12 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+                >
+                <span class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm">m</span>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <label for="duracion" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+                <span class="text-purple-400">⏱️</span>
+                <span>Duración total</span>
+              </label>
+              <div class="relative">
+                <input
+                  type="number"
+                  id="duracion"
+                  name="duracion"
+                  min="0"
+                  step="1"
+                  placeholder="45"
+                  class="w-full px-4 py-3 pr-12 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+                >
+                <span class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm">min</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- FIRMA DE VERIFICACIÓN -->
+        <div class="space-y-6">
+          <div class="border-b border-gray-600 pb-2">
+            <h3 class="text-lg font-semibold text-amber-400 flex items-center space-x-2">
+              <span>✍️</span>
+              <span>FIRMA DE VERIFICACIÓN</span>
+            </h3>
+          </div>
+
+          <!-- Quién firma y Título -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-2">
+              <label for="quien_firma" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+                <span class="text-amber-400">✍️</span>
+                <span>Quién firma</span>
+              </label>
+              <input
+                type="text"
+                id="quien_firma"
+                name="quien_firma"
+                placeholder="Ej: Carlos Rodríguez"
+                class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+              >
+            </div>
+
+            <div class="space-y-2">
+              <label for="titulo_firma" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+                <span class="text-violet-400">🎓</span>
+                <span>Título de quien firma</span>
+              </label>
+              <select
+                id="titulo_firma"
+                name="titulo_firma"
+                class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+              >
+                <option value="">Selecciona título</option>
+                <option value="instructor">Instructor</option>
+                <option value="divemaster">DiveMaster</option>
+                <option value="companero">Compañero</option>
+              </select>
             </div>
           </div>
         </div>
