@@ -237,8 +237,8 @@ if (!inmersion) {
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div class="space-y-2">
               <label for="nitrox" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
-                <span class="text-lime-400">🎈</span>
-                <span>Nitrox</span>
+                <span class="text-teal-400">⚡</span>
+                <span>% de Nitrox</span>
               </label>
               <input
                 type="text"
@@ -562,7 +562,7 @@ if (!inmersion) {
         <!-- FIRMA DE VERIFICACIÓN -->
         <div class="space-y-6">
           <div class="border-b border-gray-600 pb-2">
-            <h3 class="text-lg font-semibold text-purple-400 flex items-center space-x-2">
+            <h3 class="text-lg font-semibold text-amber-400 flex items-center space-x-2">
               <span>✍️</span>
               <span>FIRMA DE VERIFICACIÓN</span>
             </h3>
@@ -571,7 +571,7 @@ if (!inmersion) {
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div class="space-y-2">
               <label for="quien_firma" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
-                <span class="text-purple-400">👤</span>
+                <span class="text-amber-400">✍️</span>
                 <span>Quién firma</span>
               </label>
               <input
@@ -586,34 +586,30 @@ if (!inmersion) {
 
             <div class="space-y-2">
               <label for="titulo_firma" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
-                <span class="text-purple-400">🏅</span>
-                <span>Título / Certificación</span>
+                <span class="text-violet-400">🎓</span>
+                <span>Rol de la persona que firma</span>
               </label>
-              <input
-                type="text"
+              <select
                 id="titulo_firma"
                 name="titulo_firma"
-                value={inmersion.titulo_firma || ''}
-                placeholder="Ej: Divemaster, Instructor"
-                class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+                class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
               >
+                <option value="">Selecciona rol</option>
+                <option value="instructor" selected={inmersion.titulo_firma === 'instructor'}>Instructor</option>
+                <option value="divemaster" selected={inmersion.titulo_firma === 'divemaster'}>DiveMaster</option>
+                <option value="companero" selected={inmersion.titulo_firma === 'companero'}>Compañero</option>
+              </select>
             </div>
           </div>
         </div>
 
         <!-- OBSERVACIONES -->
         <div class="space-y-6">
-          <div class="border-b border-gray-600 pb-2">
-            <h3 class="text-lg font-semibold text-indigo-400 flex items-center space-x-2">
-              <span>📝</span>
-              <span>OBSERVACIONES</span>
-            </h3>
-          </div>
 
           <div class="space-y-2">
             <label for="notas" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
-              <span class="text-indigo-400">💭</span>
-              <span>Notas adicionales</span>
+              <span class="text-orange-400">📋</span>
+              <span>Observaciones</span>
             </label>
             <textarea
               id="notas"
