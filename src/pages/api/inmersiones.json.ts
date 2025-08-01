@@ -1,10 +1,10 @@
 // post api endpoint to handle inmersiones with xata
 
 import {
-  insertLibro,
+  insertInmersion,
   getInmersionById,
   verificarNumeroInmersionDuplicado,
-  updateLibro,
+  updateInmersion,
 } from '@lib/xata';
 import type { APIRoute } from 'astro';
 import { z } from 'astro:content';
@@ -81,7 +81,7 @@ export const POST: APIRoute = async ({ request }) => {
     }
 
     try {
-      const libro = await insertLibro({ ...parsedData.data });
+      const libro = await insertInmersion({ ...parsedData.data });
 
       console.log('Inmersión insertada:', libro);
 
@@ -193,7 +193,7 @@ export const PUT: APIRoute = async ({ request }) => {
       }
 
       // Actualizar la inmersión
-      const inmersionActualizada = await updateLibro(
+      const inmersionActualizada = await updateInmersion(
         inmersion_id,
         parsedData.data
       );

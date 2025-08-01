@@ -46,7 +46,7 @@ export const getLibro = async (userId: string | undefined) => {
 };
 
 // insert libro
-export const insertLibro = async (data: {
+export const insertInmersion = async (data: {
   userid: string;
   titulo: string;
   fecha: Date;
@@ -97,18 +97,14 @@ export const verificarNumeroInmersionDuplicado = async (
   const filtros: any = {
     numero,
     userid: userId,
+    $not: excluirId ? { xata_id: excluirId } : undefined,
   };
-
-  // Si se proporciona un ID a excluir, añadirlo al filtro
-  if (excluirId) {
-    filtros.id = { $ne: excluirId };
-  }
 
   return await XataDb.Libros.filter(filtros).getFirst();
 };
 
 // Función para actualizar una inmersión
-export const updateLibro = async (
+export const updateInmersion = async (
   inmersionId: string,
   data: {
     userid: string;
