@@ -1,33 +1,97 @@
 ---
 import { SignedIn, SignedOut, SignInButton, UserButton } from "@clerk/astro/components";
+
+// Clases CSS reutilizables
+const linkClasses = "text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium flex items-center space-x-1";
+const buttonClasses = "bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium flex items-center space-x-1";
+const mobileMenuClasses = "px-2 pt-2 pb-3 space-y-1 bg-gray-700 rounded-lg mt-2 mb-4";
+const mobileLinkClasses = "text-gray-300 hover:text-white px-3 py-2 rounded-md text-base font-medium flex items-center space-x-2";
+const mobileButtonClasses = "w-full bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-md text-base font-medium flex items-center space-x-2";
 ---
-<header>
-  <nav>
-    <ul class="flex flex-row space-x-4 justify-between items-center">
-      <SignedOut >
-        <li class="flex items-center">
-          <img src="/GPM_Logo.svg" alt="Club Pino Multiaventura" class="h-20 w-auto">
-        </li>
-        <div class="flex flex-col space-y-4">
-          <div class="flex space-x-4">
-            <li><a href="/" class="hover:underline">Inicio</a></li>
-            <li><a href="/servicios"class="hover:underline">Servicios</a></li>
-            <li><a href="/contacto" class="hover:underline">Contacto</a></li>
-          </div>
+
+<header class="bg-gray-800 border-b border-gray-600">
+  <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex justify-between items-center h-20">
+      <!-- Logo -->
+      <div class="flex-shrink-0">
+        <img src="/GPM_Logo.svg" alt="Club Pino Multiaventura" class="h-16 w-auto">
+      </div>
+
+      <!-- Menu Desktop/Tablet -->
+      <SignedOut>
+        <div class="hidden md:flex items-center space-x-8">
+          <a href="/" class={linkClasses}>
+            <span>🏠</span><span>Inicio</span>
+          </a>
+          <SignInButton class={buttonClasses}>
+            <span>🔑</span><span>Acceso</span>
+          </SignInButton>
+          <a href="/espera" class={linkClasses}>
+            <span>📋</span><span>Lista de espera</span>
+          </a>
         </div>
-        <div class="flex space-x-4">
-          <li><SignInButton class="hover:underline">Acceso</SignInButton></li>
-          <li><a href="/espera" class="hover:underline">Unirse a lista de espera</a></li>
-        </div>
+        <!-- Botón hamburger -->
+        <button type="button" class="md:hidden mobile-menu-toggle text-gray-400 hover:text-white focus:outline-none">
+          <span class="sr-only">Abrir menú</span>
+          <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
       </SignedOut>
+
       <SignedIn>
+
         <div class="flex items-center space-x-4">
-          <li class="flex items-center">
-            <img src="/GPM_Logo.svg" alt="Club Pino Multiaventura" class="h-20 w-auto">
-          </li>
+          <!-- Botón hamburger -->
+          <button type="button" class="md:hidden mobile-menu-toggle text-gray-400 hover:text-white focus:outline-none">
+            <span class="sr-only">Abrir menú</span>
+            <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+          <UserButton />
         </div>
-        <li><UserButton /></li>
       </SignedIn>
-    </ul>
+    </div>
+
+    <!-- Menu Móvil Desplegable -->
+    <div class="mobile-menu hidden md:hidden">
+      <div class={mobileMenuClasses}>
+        <SignedOut>
+          <a href="/" class={mobileLinkClasses}>
+            <span>🏠</span><span>Inicio</span>
+          </a>
+          <SignInButton class={mobileButtonClasses}>
+            <span>🔑</span><span>Acceso</span>
+          </SignInButton>
+          <a href="/espera" class={mobileLinkClasses}>
+            <span>📋</span><span>Lista de espera</span>
+          </a>
+        </SignedOut>
+
+      </div>
+    </div>
   </nav>
 </header>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const toggleButton = document.querySelector('.mobile-menu-toggle');
+    const mobileMenu = document.querySelector('.mobile-menu');
+
+    if (toggleButton && mobileMenu) {
+      // Toggle menú móvil
+      toggleButton.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+      });
+
+      // Cerrar menú al hacer clic fuera
+      document.addEventListener('click', (event) => {
+        const target = event.target as Element;
+        if (target && !target.closest('.mobile-menu-toggle') && !target.closest('.mobile-menu')) {
+          mobileMenu.classList.add('hidden');
+        }
+      });
+    }
+  });
+</script>

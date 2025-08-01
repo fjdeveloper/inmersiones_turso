@@ -1,5 +1,5 @@
 ---
-import Menu from "@/components/Menu.astro";
+import { UserButton } from "@clerk/astro/components";
 import "@styles/global.css";
 
 interface Props {
@@ -19,8 +19,19 @@ const {title = "🔒 | Registro de Inmersiones| Grupo Pino Multiaventura"} = Ast
 		<title>{title}</title>
 	</head>
 	<body class="bg-gray-700">
+		<header class="bg-gray-800 border-b border-gray-600">
+			<nav class="max-w-7xl mx-auto px-4 py-4">
+				<div class="flex justify-between items-center">
+					<div class="flex items-center">
+						<img src="/GPM_Logo.svg" alt="Club Pino Multiaventura" class="h-16 w-auto">
+					</div>
+					<div class="flex items-center">
+						<UserButton />
+					</div>
+				</div>
+			</nav>
+		</header>
 		<main class="max-x-xl mx-auto px-4 py-8">
-      <Menu />
       <slot />
     </main>
 	</body>
