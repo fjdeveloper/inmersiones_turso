@@ -11,7 +11,6 @@ export const XataDb = xata.db;
 export const getLibro = async (userId: string | undefined) => {
   const userid = userId;
   return await XataDb.Libros.select([
-    'xata_id',
     'userid',
     'titulo',
     'fecha',
