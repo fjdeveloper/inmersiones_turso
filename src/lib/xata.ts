@@ -178,3 +178,21 @@ export const getInmersionByNumero = async (numero: number, userId: string) => {
   console.log('getInmersionByNumero:', inmersion);
   return inmersion;
 };
+
+// Función para eliminar una inmersión
+export const deleteInmersion = async (inmersionId: string, userId: string) => {
+  // Primero verificar que la inmersión existe y pertenece al usuario
+  const inmersion = await XataDb.Libros.filter({
+    id: inmersionId,
+    userid: userId,
+  }).getFirst();
+
+  if (!inmersion) {
+    throw new Error(
+      'Inmersión no encontrada o no tienes permisos para eliminarla'
+    );
+  }
+
+  // Eliminar la inmersión
+  return await XataDb.Libros.delete(inmersionId);
+};

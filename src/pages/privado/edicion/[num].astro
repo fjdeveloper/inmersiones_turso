@@ -691,6 +691,38 @@ if (!inmersion) {
     calcularHoraFin();
   });
 
+  // Función para eliminar inmersión
+  async function eliminarInmersion() {
+    const inmersionId = document.querySelector('input[name="inmersion_id"]') as HTMLInputElement;
+    const userId = document.querySelector('input[name="userid"]') as HTMLInputElement;
+
+    if (!inmersionId || !userId) {
+      alert('Error: No se pudo obtener la información necesaria');
+      return;
+    }
+
+    try {
+      const response = await fetch(`/api/inmersiones.json?id=${inmersionId.value}&userId=${userId.value}`, {
+        method: 'DELETE',
+      });
+
+      const result = await response.json();
+
+      if (response.ok) {
+        alert('Inmersión eliminada con éxito');
+        window.location.href = '/privado/libro';
+      } else {
+        alert(result.error || 'Error al eliminar la inmersión');
+      }
+    } catch (error) {
+      console.error('Error al eliminar inmersión:', error);
+      alert('Error de conexión al eliminar la inmersión');
+    }
+  }
+
+  // Hacer la función global para que sea accesible desde el onclick
+  (window as any).eliminarInmersion = eliminarInmersion;
+
   // Manejar envío del formulario de edición
   const form = document.querySelector('#libro-editar') as HTMLFormElement;
   form.addEventListener('submit', async (event) => {

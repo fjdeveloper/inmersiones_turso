@@ -5,6 +5,7 @@ import {
   getInmersionById,
   verificarNumeroInmersionDuplicado,
   updateInmersion,
+  deleteInmersion,
 } from '@lib/xata';
 import type { APIRoute } from 'astro';
 import { z } from 'astro:content';
@@ -224,4 +225,40 @@ export const PUT: APIRoute = async ({ request }) => {
   }
 
   return new Response(null, { status: 400 });
+};
+
+export const DELETE: APIRoute = async ({ request, url }) => {
+  try {
+    const inmersionId = url.searchParams.get('id');
+    const userId = url.searchParams.get('userId');
+
+    if (!inmersionId || !userId) {
+      return new Response(
+        JSON.stringify({ error: 'ID de inmersión y usuario requeridos' }),
+        {
+          status: 400,
+          headers: { 'Content-Type': 'application/json' },
+        }
+      );
+    }
+
+    await deleteInmersion(inmersionId, userId);
+
+    return new Response(JSON.stringify({ success: true }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  } catch (error) {
+    console.error('Error al eliminar inmersión:', error);
+    return new Response(
+      JSON.stringify({
+        error:
+          error instanceof Error ? error.message : 'Error interno del servidor',
+      }),
+      {
+        status: 500,
+        headers: { 'Content-Type': 'application/json' },
+      }
+    );
+  }
 };
