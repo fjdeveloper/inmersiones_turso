@@ -596,7 +596,10 @@ const otrosUsuarios = await getOtrosUsuarios(userId);
               >
                 <option value="">Seleccionar firmante</option>
                 {otrosUsuarios.map((usuario) => (
-                  <option value={usuario.userid}>
+                  <option
+                    value={usuario.userid}
+                    selected={inmersion.quien_firma === usuario.userid}
+                  >
                     {`${usuario.first_name} ${usuario.last_name}`.trim()}
                   </option>
                 ))}
@@ -800,11 +803,6 @@ const otrosUsuarios = await getOtrosUsuarios(userId);
       const formData = new FormData(form);
       const data = Object.fromEntries(formData);
 
-      // Si se seleccionó manual, usar el valor del campo manual
-      if (data.quien_firma === 'manual') {
-        data.quien_firma = data.quien_firma_manual as string;
-      }
-      delete data.quien_firma_manual;
 
       const response = await fetch('/api/inmersiones.json', {
         method: 'PUT',
