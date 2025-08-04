@@ -571,6 +571,18 @@ const otrosUsuarios = await getOtrosUsuarios(userId);
             </h3>
           </div>
 
+          <!-- Aviso sobre usuarios no registrados -->
+          <div class="bg-amber-900/30 border border-amber-600/50 rounded-lg p-4 mb-4">
+            <div class="flex items-start space-x-3">
+              <span class="text-amber-400 text-lg flex-shrink-0">⚠️</span>
+              <div class="text-sm text-amber-100">
+                <p class="font-medium mb-1">¿No encuentras a la persona que debe firmar?</p>
+                <p>Si la persona que debe firmar tu inmersión no aparece en la lista, es porque aún no se ha registrado en la aplicación. Pídele que se registre primero para poder seleccionarla como firmante.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quién firma y Título -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div class="space-y-2">
               <label for="quien_firma" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
@@ -584,10 +596,7 @@ const otrosUsuarios = await getOtrosUsuarios(userId);
               >
                 <option value="">Seleccionar firmante</option>
                 {otrosUsuarios.map((usuario) => (
-                  <option
-                    value={usuario.userid}
-                    selected={inmersion.quien_firma === usuario.userid}
-                  >
+                  <option value={usuario.userid}>
                     {`${usuario.first_name} ${usuario.last_name}`.trim()}
                   </option>
                 ))}
