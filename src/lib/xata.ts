@@ -196,3 +196,49 @@ export const deleteInmersion = async (inmersionId: string, userId: string) => {
   // Eliminar la inmersión
   return await XataDb.Libros.delete(inmersionId);
 };
+
+// Función para obtener o crear usuario desde datos de Clerk
+export const getOrCreateUser = async (userId: string) => {
+  try {
+    // Verificar si el usuario ya existe en la tabla Usuarios
+    const usuarioExistente = await XataDb.Usuarios.filter({
+      userid: userId,
+    }).getFirst();
+
+    if (usuarioExistente) {
+      console.log('Usuario ya existe:', usuarioExistente);
+      return usuarioExistente;
+    }
+
+    // Si no existe, obtener datos de Clerk
+    const response = await fetch(`https://api.clerk.com/v1/users/${userId}`, {
+      headers: {
+        Authorization: `Bearer ${import.meta.env.CLERK_SECRET_KEY}`,
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error(`Error al obtener datos de Clerk: ${response.status}`);
+    }
+
+    const data = await response.json();
+    const { first_name, last_name, email_addresses, phone_numbers } = data;
+    const email = email_addresses?.[0]?.email_address || '';
+    const phone = phone_numbers?.[0]?.phone_number || '';
+
+    // Crear nuevo usuario en la base de datos
+    const nuevoUsuario = await XataDb.Usuarios.create({
+      userid: userId,
+      first_name: first_name || '',
+      last_name: last_name || '',
+      email,
+      phone,
+    });
+
+    console.log('Nuevo usuario creado:', nuevoUsuario);
+    return nuevoUsuario;
+  } catch (error) {
+    console.error('Error al obtener o crear usuario:', error);
+    throw error;
+  }
+};

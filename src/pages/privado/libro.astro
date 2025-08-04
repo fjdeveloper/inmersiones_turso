@@ -1,37 +1,23 @@
 ---
 import Privado from "@/layouts/Privado.astro"
-import {getLibro} from "@lib/xata.ts"
+import { getLibro, getOrCreateUser } from "@lib/xata.ts"
 
 const user = Astro.locals.auth()
 const userId = user?.userId
 
-  if (!userId) {
-    // desviamos a la página 500.astro en caso de no estar logueado
-    throw new Error('No tienes permisos para acceder a esta página');
-  }
+if (!userId) {
+  // desviamos a la página 500.astro en caso de no estar logueado
+  throw new Error('No tienes permisos para acceder a esta página');
+}
+
+// Obtener o crear el usuario en la base de datos
+try {
+  await getOrCreateUser(userId);
+} catch (error) {
+  console.error('Error al procesar usuario:', error);
+}
 
 const libro = await getLibro(userId)
-fetch('https://api.clerk.com/v1/users/' + `${userId}`, {
-  headers: {
-    'Authorization': `Bearer ${import.meta.env.CLERK_SECRET_KEY}`
-  }})
-  .then(response => response.json())
-  .then(data =>
-  {// TODO: grabar los datos en Xata Usuarios (nombre, apellidos, emailm telefono) si no existen
-    const {first_name, last_name, email_addresses, phone_numbers} = data as unknown as any;
-    const email = email_addresses?.[0]?.email_address || '';
-    const phone = phone_numbers?.[0]?.phone_number || '';
-
-    console.log('Datos del usuario:', {
-      userId,
-      first_name,
-      last_name,
-      email,
-      phone
-    });
-  })
-  .catch(error => console.error('Error fetching data:', error));
-
 ---
 
 <Privado>

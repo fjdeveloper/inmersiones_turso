@@ -23,10 +23,6 @@ const tables = [
         name: "Libros__pgroll_new_numero_key",
         columns: ["numero"],
       },
-      Libros__pgroll_new_userid_key: {
-        name: "Libros__pgroll_new_userid_key",
-        columns: ["userid"],
-      },
       _pgroll_new_Libros_xata_id_key: {
         name: "_pgroll_new_Libros_xata_id_key",
         columns: ["xata_id"],
@@ -237,7 +233,7 @@ const tables = [
         name: "userid",
         type: "text",
         notNull: true,
-        unique: true,
+        unique: false,
         defaultValue: null,
         comment: "",
       },
@@ -283,6 +279,102 @@ const tables = [
       },
     ],
   },
+  {
+    name: "Usuarios",
+    checkConstraints: {
+      Usuarios_xata_id_length_xata_id: {
+        name: "Usuarios_xata_id_length_xata_id",
+        columns: ["xata_id"],
+        definition: "CHECK ((length(xata_id) < 256))",
+      },
+    },
+    foreignKeys: {},
+    primaryKey: [],
+    uniqueConstraints: {
+      Usuarios__pgroll_new_userid_key: {
+        name: "Usuarios__pgroll_new_userid_key",
+        columns: ["userid"],
+      },
+      _pgroll_new_Usuarios_xata_id_key: {
+        name: "_pgroll_new_Usuarios_xata_id_key",
+        columns: ["xata_id"],
+      },
+    },
+    columns: [
+      {
+        name: "email",
+        type: "text",
+        notNull: false,
+        unique: false,
+        defaultValue: null,
+        comment: "",
+      },
+      {
+        name: "first_name",
+        type: "text",
+        notNull: false,
+        unique: false,
+        defaultValue: null,
+        comment: "",
+      },
+      {
+        name: "last_name",
+        type: "text",
+        notNull: false,
+        unique: false,
+        defaultValue: null,
+        comment: "",
+      },
+      {
+        name: "phone",
+        type: "text",
+        notNull: false,
+        unique: false,
+        defaultValue: null,
+        comment: "",
+      },
+      {
+        name: "userid",
+        type: "text",
+        notNull: false,
+        unique: true,
+        defaultValue: null,
+        comment: "",
+      },
+      {
+        name: "xata_createdat",
+        type: "datetime",
+        notNull: true,
+        unique: false,
+        defaultValue: "now()",
+        comment: "",
+      },
+      {
+        name: "xata_id",
+        type: "text",
+        notNull: true,
+        unique: true,
+        defaultValue: "('rec_'::text || (xata_private.xid())::text)",
+        comment: "",
+      },
+      {
+        name: "xata_updatedat",
+        type: "datetime",
+        notNull: true,
+        unique: false,
+        defaultValue: "now()",
+        comment: "",
+      },
+      {
+        name: "xata_version",
+        type: "int",
+        notNull: true,
+        unique: false,
+        defaultValue: "0",
+        comment: "",
+      },
+    ],
+  },
 ] as const;
 
 export type SchemaTables = typeof tables;
@@ -291,8 +383,12 @@ export type InferredTypes = SchemaInference<SchemaTables>;
 export type Libros = InferredTypes["Libros"];
 export type LibrosRecord = Libros & XataRecord;
 
+export type Usuarios = InferredTypes["Usuarios"];
+export type UsuariosRecord = Usuarios & XataRecord;
+
 export type DatabaseSchema = {
   Libros: LibrosRecord;
+  Usuarios: UsuariosRecord;
 };
 
 const DatabaseClient = buildClient();

@@ -1,0 +1,21 @@
+{
+  "done": true,
+  "migration": {
+    "name": "mig_d25kp0acbod5ts8rbj0g",
+    "operations": [
+      {
+        "drop_constraint": {
+          "up": "\"userid\"",
+          "down": "\"userid\"",
+          "name": "Libros__pgroll_new_userid_key",
+          "table": "Libros"
+        }
+      }
+    ]
+  },
+  "migrationType": "pgroll",
+  "name": "mig_d25kp0acbod5ts8rbj0g",
+  "parent": "mig_d25kgsicbod5ts8rbitg",
+  "schema": "public",
+  "startedAt": "2025-07-31T10:59:14.39203Z"
+}

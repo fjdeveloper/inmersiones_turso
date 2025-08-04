@@ -1,0 +1,25 @@
+{
+  "done": true,
+  "migration": {
+    "name": "mig_d28g3g09881e8hk1m91g",
+    "operations": [
+      {
+        "add_column": {
+          "table": "Usuarios",
+          "column": {
+            "name": "userid",
+            "type": "text",
+            "unique": true,
+            "comment": "",
+            "nullable": true
+          }
+        }
+      }
+    ]
+  },
+  "migrationType": "pgroll",
+  "name": "mig_d28g3g09881e8hk1m91g",
+  "parent": "mig_d28g2fah1rqs04mtqung",
+  "schema": "public",
+  "startedAt": "2025-08-04T18:53:53.379931Z"
+}
