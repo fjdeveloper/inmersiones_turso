@@ -1,6 +1,6 @@
 ---
 import Privado from '@layouts/Privado.astro';
-import { getInmersionByNumero } from '@lib/xata';
+import { getInmersionByNumero, getOtrosUsuarios } from '@lib/xata';
 
 const user = Astro.locals.auth()
 const userId = user?.userId
@@ -29,6 +29,9 @@ const inmersion = await getInmersionByNumero(numeroInmersion, userId);
 if (!inmersion) {
   throw new Error('Inmersión no encontrada o no tienes permisos para editarla');
 }
+
+// Obtener otros usuarios para el combo de quien firma
+const otrosUsuarios = await getOtrosUsuarios(userId);
 ---
 
 <Privado>
@@ -562,7 +565,7 @@ if (!inmersion) {
         <!-- FIRMA DE VERIFICACIÓN -->
         <div class="space-y-6">
           <div class="border-b border-gray-600 pb-2">
-            <h3 class="text-lg font-semibold text-amber-400 flex items-center space-x-2">
+            <h3 class="text-lg font-semibold text-purple-400 flex items-center space-x-2">
               <span>✍️</span>
               <span>FIRMA DE VERIFICACIÓN</span>
             </h3>
@@ -571,22 +574,29 @@ if (!inmersion) {
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div class="space-y-2">
               <label for="quien_firma" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
-                <span class="text-amber-400">✍️</span>
+                <span class="text-purple-400">👤</span>
                 <span>Quién firma</span>
               </label>
-              <input
-                type="text"
+              <select
                 id="quien_firma"
                 name="quien_firma"
-                value={inmersion.quien_firma || ''}
-                placeholder="Nombre del firmante"
-                class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+                class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
               >
+                <option value="">Seleccionar firmante</option>
+                {otrosUsuarios.map((usuario) => (
+                  <option
+                    value={usuario.userid}
+                    selected={inmersion.quien_firma === usuario.userid}
+                  >
+                    {`${usuario.first_name} ${usuario.last_name}`.trim()}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div class="space-y-2">
               <label for="titulo_firma" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
-                <span class="text-violet-400">🎓</span>
+                <span class="text-purple-400">🎓</span>
                 <span>Rol de la persona que firma</span>
               </label>
               <select
@@ -595,9 +605,9 @@ if (!inmersion) {
                 class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
               >
                 <option value="">Selecciona rol</option>
-                <option value="instructor" selected={inmersion.titulo_firma === 'instructor'}>Instructor</option>
-                <option value="divemaster" selected={inmersion.titulo_firma === 'divemaster'}>DiveMaster</option>
-                <option value="companero" selected={inmersion.titulo_firma === 'companero'}>Compañero</option>
+                <option value="Instructor" selected={inmersion.titulo_firma === 'Instructor'}>Instructor</option>
+                <option value="DiveMaster" selected={inmersion.titulo_firma === 'DiveMaster'}>DiveMaster</option>
+                <option value="Compañero" selected={inmersion.titulo_firma === 'Compañero'}>Compañero</option>
               </select>
             </div>
           </div>
@@ -670,27 +680,6 @@ if (!inmersion) {
     }
   }
 
-
-
-  document.addEventListener('DOMContentLoaded', function() {
-    // Escuchar cambios en hora de inicio y duración
-    const horaInicioInput = document.getElementById('hora_inicio');
-    const duracionInput = document.getElementById('duracion');
-
-    if (horaInicioInput) {
-      horaInicioInput.addEventListener('change', calcularHoraFin);
-      horaInicioInput.addEventListener('input', calcularHoraFin);
-    }
-
-    if (duracionInput) {
-      duracionInput.addEventListener('change', calcularHoraFin);
-      duracionInput.addEventListener('input', calcularHoraFin);
-    }
-
-    // Calcular hora fin inicial si ya hay datos
-    calcularHoraFin();
-  });
-
   // Función para eliminar inmersión
   async function eliminarInmersion() {
     const inmersionId = document.querySelector('input[name="inmersion_id"]') as HTMLInputElement;
@@ -720,32 +709,110 @@ if (!inmersion) {
     }
   }
 
+  document.addEventListener('DOMContentLoaded', function() {
+    // Escuchar cambios en hora de inicio y duración
+    const horaInicioInput = document.getElementById('hora_inicio');
+    const duracionInput = document.getElementById('duracion');
+
+    if (horaInicioInput) {
+      horaInicioInput.addEventListener('change', calcularHoraFin);
+      horaInicioInput.addEventListener('input', calcularHoraFin);
+    }
+
+    if (duracionInput) {
+      duracionInput.addEventListener('change', calcularHoraFin);
+      duracionInput.addEventListener('input', calcularHoraFin);
+    }
+
+    // Calcular hora fin inicial si ya hay datos
+    calcularHoraFin();
+
+    // Manejar envío del formulario
+    const form = document.querySelector('#libro-editar') as HTMLFormElement;
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      const formData = new FormData(form);
+      const data = Object.fromEntries(formData);
+
+      const response = await fetch('/api/inmersiones.json', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
+      });
+
+      const result = await response.json();
+
+      if (response.ok) {
+        alert('Inmersión actualizada con éxito');
+        window.location.href = '/privado/libro';
+      } else {
+        alert(result.message || 'Error al actualizar la inmersión');
+      }
+    });
+  });
+
   // Hacer la función global para que sea accesible desde el onclick
   (window as any).eliminarInmersion = eliminarInmersion;
 
-  // Manejar envío del formulario de edición
-  const form = document.querySelector('#libro-editar') as HTMLFormElement;
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault();
+  // Manejar el combo de quien firma
+  document.addEventListener('DOMContentLoaded', function() {
+    const selectQuienFirma = document.getElementById('quien_firma') as HTMLSelectElement;
+    const campoManual = document.getElementById('campo-manual') as HTMLDivElement;
+    const inputManual = document.getElementById('quien_firma_manual') as HTMLInputElement;
 
-    const formData = new FormData(form);
-    const data = Object.fromEntries(formData);
-
-    const response = await fetch('/api/inmersiones.json', {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(data),
-    });
-
-    const result = await response.json();
-
-    if (response.ok) {
-      alert('Inmersión actualizada con éxito');
-      window.location.href = '/privado/libro';
-    } else {
-      alert(result.message || 'Error al actualizar la inmersión');
+    function toggleCampoManual() {
+      if (selectQuienFirma.value === 'manual') {
+        campoManual.style.display = 'block';
+        inputManual.required = true;
+      } else {
+        campoManual.style.display = 'none';
+        inputManual.required = false;
+        inputManual.value = '';
+      }
     }
+
+    // Verificar estado inicial
+    if (selectQuienFirma.value === 'manual' ||
+        (selectQuienFirma.value === '' && inputManual.value)) {
+      selectQuienFirma.value = 'manual';
+      toggleCampoManual();
+    }
+
+    selectQuienFirma.addEventListener('change', toggleCampoManual);
+
+    // Actualizar el form submit para manejar el campo manual
+    const form = document.querySelector('#libro-editar') as HTMLFormElement;
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      const formData = new FormData(form);
+      const data = Object.fromEntries(formData);
+
+      // Si se seleccionó manual, usar el valor del campo manual
+      if (data.quien_firma === 'manual') {
+        data.quien_firma = data.quien_firma_manual as string;
+      }
+      delete data.quien_firma_manual;
+
+      const response = await fetch('/api/inmersiones.json', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
+      });
+
+      const result = await response.json();
+
+      if (response.ok) {
+        alert('Inmersión actualizada con éxito');
+        window.location.href = '/privado/libro';
+      } else {
+        alert(result.message || 'Error al actualizar la inmersión');
+      }
+    });
   });
 </script>

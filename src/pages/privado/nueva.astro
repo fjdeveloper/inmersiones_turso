@@ -1,5 +1,6 @@
 ---
 import Privado from '@layouts/Privado.astro';
+import { getOtrosUsuarios } from '@lib/xata';
 
 const user = Astro.locals.auth()
 const userId = user?.userId
@@ -8,6 +9,8 @@ if (!userId) {
   // desviamos a la página 500.astro en caso de no estar logueado
   throw new Error('No tienes permisos para acceder a esta página');
 }
+
+const otrosUsuarios = await getOtrosUsuarios(userId);
 ---
 
 <Privado>
@@ -541,21 +544,26 @@ if (!userId) {
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div class="space-y-2">
               <label for="quien_firma" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
-                <span class="text-amber-400">✍️</span>
+                <span class="text-purple-400">👤</span>
                 <span>Quién firma</span>
               </label>
-              <input
-                type="text"
+              <select
                 id="quien_firma"
                 name="quien_firma"
-                placeholder="Ej: Carlos Rodríguez"
-                class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+                class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
               >
+                <option value="">Seleccionar firmante</option>
+                {otrosUsuarios.map((usuario) => (
+                  <option value={usuario.userid}>
+                    {`${usuario.first_name} ${usuario.last_name}`.trim()}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div class="space-y-2">
               <label for="titulo_firma" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
-                <span class="text-violet-400">🎓</span>
+                <span class="text-purple-400">🏅</span>
                 <span>Rol de la persona que firma</span>
               </label>
               <select
@@ -564,9 +572,9 @@ if (!userId) {
                 class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
               >
                 <option value="">Selecciona rol</option>
-                <option value="instructor">Instructor</option>
-                <option value="divemaster">DiveMaster</option>
-                <option value="companero">Compañero</option>
+                <option value="Instructor">Instructor</option>
+                <option value="DiveMaster">DiveMaster</option>
+                <option value="Compañero">Compañero</option>
               </select>
             </div>
           </div>

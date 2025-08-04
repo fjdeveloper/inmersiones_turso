@@ -242,3 +242,12 @@ export const getOrCreateUser = async (userId: string) => {
     throw error;
   }
 };
+
+// Función para obtener todos los usuarios excepto el logueado
+export const getOtrosUsuarios = async (usuarioActualId: string) => {
+  return await XataDb.Usuarios.select(['userid', 'first_name', 'last_name'])
+    .filter({
+      $not: { userid: usuarioActualId },
+    })
+    .getAll();
+};
