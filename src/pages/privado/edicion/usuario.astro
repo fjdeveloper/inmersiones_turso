@@ -1,0 +1,303 @@
+---
+import Privado from '@layouts/Privado.astro';
+import { getOrCreateUser } from '@lib/xata';
+
+const user = Astro.locals.auth()
+const userId = user?.userId
+
+if (!userId) {
+  throw new Error('No tienes permisos para acceder a esta página');
+}
+
+// Obtener los datos del usuario logueado
+const usuario = await getOrCreateUser(userId);
+
+if (!usuario) {
+  throw new Error('No se pudo obtener la información del usuario');
+}
+---
+
+<Privado>
+  <div class="text-center mb-8">
+    <h1 class="text-white text-3xl font-bold mb-2">👤 EDITAR PERFIL</h1>
+    <p class="text-gray-300">Actualiza tu información personal</p>
+  </div>
+
+  <!-- Información sobre campos obligatorios -->
+  <div class="max-w-2xl mx-auto mb-6">
+    <div class="bg-blue-900/30 border border-blue-600/50 rounded-lg p-4">
+      <div class="flex items-center space-x-2">
+        <span class="text-blue-400">ℹ️</span>
+        <span class="text-sm text-blue-100">
+          Actualiza tu nombre y apellido para que otros usuarios puedan identificarte correctamente.
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex justify-center mb-8">
+    <a href="/privado/libro" class="inline-flex items-center space-x-2 text-blue-400 hover:text-blue-300 transition-colors duration-200">
+      <span>←</span>
+      <span>Volver al registro de inmersiones</span>
+    </a>
+  </div>
+
+  <!-- Formulario para editar datos del usuario -->
+  <div class="max-w-xl mx-auto">
+    <div class="bg-gray-800 border border-gray-600 rounded-xl p-8 shadow-xl">
+
+      <!-- Información actual del usuario -->
+      <div class="mb-6 p-4 bg-gray-700/50 rounded-lg border border-gray-600">
+        <h3 class="text-lg font-semibold text-gray-200 mb-3 flex items-center space-x-2">
+          <span class="text-blue-400">📋</span>
+          <span>Información actual</span>
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+          <div>
+            <span class="text-gray-400">Nombre:</span>
+            <span class="text-white ml-2">{usuario.first_name || 'No especificado'}</span>
+          </div>
+          <div>
+            <span class="text-gray-400">Apellido:</span>
+            <span class="text-white ml-2">{usuario.last_name || 'No especificado'}</span>
+          </div>
+          <div class="md:col-span-2">
+            <span class="text-gray-400">Email:</span>
+            <span class="text-white ml-2">{usuario.email || 'No especificado'}</span>
+          </div>
+        </div>
+      </div>
+
+      <form id="usuario-form" class="space-y-6">
+        <input type="hidden" name="userid" value={userId} />
+
+        <!-- Nombre -->
+        <div class="space-y-2">
+          <label for="first_name" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+            <span class="text-blue-400">👤</span>
+            <span>Nombre</span>
+          </label>
+          <input
+            type="text"
+            id="first_name"
+            name="first_name"
+            value={usuario.first_name || ''}
+            placeholder="Ingresa tu nombre"
+            class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+          >
+        </div>
+
+        <!-- Apellido -->
+        <div class="space-y-2">
+          <label for="last_name" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+            <span class="text-green-400">👤</span>
+            <span>Apellidos</span>
+          </label>
+          <input
+            type="text"
+            id="last_name"
+            name="last_name"
+            value={usuario.last_name || ''}
+            placeholder="Ingresa tu apellido"
+            class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+          >
+        </div>
+
+        <!-- Información adicional no editable -->
+        <div class="space-y-4 pt-4 border-t border-gray-600">
+          <h4 class="text-sm font-medium text-gray-300 flex items-center space-x-2">
+            <span class="text-gray-400">📧</span>
+            <span>Información de cuenta (no editable)</span>
+          </h4>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between p-3 bg-gray-700/30 rounded-lg">
+              <span class="text-sm text-gray-400">Email:</span>
+              <span class="text-sm text-white">{usuario.email || 'No especificado'}</span>
+            </div>
+
+            {usuario.phone && (
+              <div class="flex items-center justify-between p-3 bg-gray-700/30 rounded-lg">
+                <span class="text-sm text-gray-400">Teléfono:</span>
+                <span class="text-sm text-white">{usuario.phone}</span>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <!-- Botones de acción -->
+        <div class="flex flex-col sm:flex-row gap-4 pt-6">
+          <button
+            type="submit"
+            class="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-lg font-semibold transition-colors duration-200 shadow-lg hover:shadow-xl flex items-center justify-center space-x-2"
+          >
+            <span>💾</span>
+            <span>Actualizar Perfil</span>
+          </button>
+
+          <a
+            href="/privado/libro"
+            class="flex-1 bg-gray-600 hover:bg-gray-700 text-white px-8 py-4 rounded-lg font-semibold transition-colors duration-200 shadow-lg hover:shadow-xl flex items-center justify-center space-x-2 text-center"
+          >
+            <span>❌</span>
+            <span>Cancelar</span>
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Mensaje de estado -->
+  <div id="mensaje-estado" class="fixed top-4 right-4 z-50 hidden">
+    <div class="bg-green-600 text-white p-4 rounded-lg shadow-lg">
+      <div class="flex items-center space-x-2">
+        <span>✅</span>
+        <span id="texto-mensaje">Perfil actualizado con éxito</span>
+      </div>
+    </div>
+  </div>
+</Privado>
+
+<script>
+  // Función para mostrar mensaje de estado
+  function mostrarMensaje(texto: string, tipo: 'success' | 'error' = 'success') {
+    const mensajeDiv = document.getElementById('mensaje-estado');
+    const textoSpan = document.getElementById('texto-mensaje');
+
+    if (mensajeDiv && textoSpan) {
+      textoSpan.textContent = texto;
+
+      // Cambiar colores según el tipo
+      const innerDiv = mensajeDiv.querySelector('div');
+      const iconSpan = mensajeDiv.querySelector('span');
+
+      if (tipo === 'error') {
+        innerDiv?.classList.remove('bg-green-600');
+        innerDiv?.classList.add('bg-red-600');
+        if (iconSpan) iconSpan.textContent = '❌';
+      } else {
+        innerDiv?.classList.remove('bg-red-600');
+        innerDiv?.classList.add('bg-green-600');
+        if (iconSpan) iconSpan.textContent = '✅';
+      }
+
+      mensajeDiv.classList.remove('hidden');
+
+      // Ocultar después de 3 segundos
+      setTimeout(() => {
+        mensajeDiv.classList.add('hidden');
+      }, 3000);
+    }
+  }
+
+  // Función para validar el formulario
+  function validarFormulario(firstName: string, lastName: string): string | null {
+    if (!firstName.trim() && !lastName.trim()) {
+      return 'Debes proporcionar al menos un nombre o apellido';
+    }
+
+    if (firstName.trim() && firstName.trim().length < 1) {
+      return 'El nombre debe tener al menos 1 carácter';
+    }
+
+    if (lastName.trim() && lastName.trim().length < 1) {
+      return 'El apellido debe tener al menos 1 carácter';
+    }
+
+    return null;
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('#usuario-form') as HTMLFormElement;
+
+    if (form) {
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+
+        const formData = new FormData(form);
+        const data = Object.fromEntries(formData);
+
+        // Validar datos antes de enviar
+        const errorValidacion = validarFormulario(
+          data.first_name as string,
+          data.last_name as string
+        );
+
+        if (errorValidacion) {
+          mostrarMensaje(errorValidacion, 'error');
+          return;
+        }
+
+        // Mostrar indicador de carga
+        const submitButton = form.querySelector('button[type="submit"]') as HTMLButtonElement;
+        const originalText = submitButton.innerHTML;
+
+        submitButton.disabled = true;
+        submitButton.innerHTML = `
+          <span>⏳</span>
+          <span>Actualizando...</span>
+        `;
+
+        try {
+          const response = await fetch('/api/usuarios.json', {
+            method: 'PUT',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(data),
+          });
+
+          const result = await response.json();
+
+          if (response.ok) {
+            mostrarMensaje('Perfil actualizado con éxito', 'success');
+
+            // Actualizar la información mostrada en la página
+            setTimeout(() => {
+              window.location.reload();
+            }, 1500);
+          } else {
+            mostrarMensaje(result.message || 'Error al actualizar el perfil', 'error');
+          }
+        } catch (error) {
+          console.error('Error al actualizar perfil:', error);
+          mostrarMensaje('Error de conexión al actualizar el perfil', 'error');
+        } finally {
+          // Restaurar el botón
+          submitButton.disabled = false;
+          submitButton.innerHTML = originalText;
+        }
+      });
+    }
+  });
+</script>
+
+<style>
+  /* Animación para el mensaje de estado */
+  #mensaje-estado {
+    animation: slideIn 0.3s ease-out;
+  }
+
+  @keyframes slideIn {
+    from {
+      transform: translateX(100%);
+      opacity: 0;
+    }
+    to {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+
+  /* Estilo para inputs con focus mejorado */
+  input:focus {
+    outline: none;
+  }
+
+  /* Estilo para botón deshabilitado */
+  button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+</style>
+</Privado>

@@ -251,3 +251,44 @@ export const getOtrosUsuarios = async (usuarioActualId: string) => {
     })
     .getAll();
 };
+
+// Función para actualizar first_name y last_name de un usuario
+export const updateUserName = async (
+  userId: string,
+  firstName?: string,
+  lastName?: string
+) => {
+  try {
+    // Verificar si el usuario existe
+    const usuarioExistente = await XataDb.Usuarios.filter({
+      userid: userId,
+    }).getFirst();
+
+    if (!usuarioExistente) {
+      throw new Error('Usuario no encontrado');
+    }
+
+    // Preparar datos para actualizar solo los campos proporcionados
+    const updateData: { first_name?: string; last_name?: string } = {};
+
+    if (firstName !== undefined) {
+      updateData.first_name = firstName;
+    }
+
+    if (lastName !== undefined) {
+      updateData.last_name = lastName;
+    }
+
+    // Actualizar los datos del usuario
+    const usuarioActualizado = await XataDb.Usuarios.update(
+      usuarioExistente.id,
+      updateData
+    );
+
+    console.log('Usuario actualizado:', usuarioActualizado);
+    return usuarioActualizado;
+  } catch (error) {
+    console.error('Error al actualizar usuario:', error);
+    throw error;
+  }
+};
