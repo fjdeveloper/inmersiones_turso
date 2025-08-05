@@ -7,6 +7,8 @@ const buttonClasses = "bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounde
 const mobileMenuClasses = "px-2 pt-2 pb-3 space-y-1 bg-gray-700 rounded-lg mt-2 mb-4";
 const mobileLinkClasses = "text-gray-300 hover:text-white px-3 py-2 rounded-md text-base font-medium flex items-center space-x-2";
 const mobileButtonClasses = "w-full bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-md text-base font-medium flex items-center space-x-2";
+import { Image } from 'astro:assets';
+import logo from '@/assets/GPM_Logo.svg';
 ---
 
 <header class="bg-gray-800 border-b border-gray-600">
@@ -15,7 +17,7 @@ const mobileButtonClasses = "w-full bg-blue-600 hover:bg-blue-700 text-white px-
       <!-- Logo -->
       <div class="flex-shrink-0">
         <a href="https://www.grupopinomultiaventura.com/" title="Club Pino Multiaventura" target="_blank">
-          <img src="/GPM_Logo.svg" alt="Club Pino Multiaventura" class="h-16 w-auto">
+          <Image src={logo} alt="Club Pino Multiaventura" loading="eager" class="h-16 w-auto">
         </a>
 
       </div>
