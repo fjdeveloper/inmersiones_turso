@@ -7,8 +7,27 @@ const buttonClasses = "bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounde
 const mobileMenuClasses = "px-2 pt-2 pb-3 space-y-1 bg-gray-700 rounded-lg mt-2 mb-4";
 const mobileLinkClasses = "text-gray-300 hover:text-white px-3 py-2 rounded-md text-base font-medium flex items-center space-x-2";
 const mobileButtonClasses = "w-full bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-md text-base font-medium flex items-center space-x-2";
+const adminLinkClasses = "text-yellow-300 hover:text-yellow-100 px-3 py-2 rounded-md text-sm font-medium flex items-center space-x-1 bg-yellow-900/20 border border-yellow-600/30";
+const mobileAdminLinkClasses = "text-yellow-300 hover:text-yellow-100 px-3 py-2 rounded-md text-base font-medium flex items-center space-x-2 bg-yellow-900/20 border border-yellow-600/30";
+
 import { Image } from 'astro:assets';
 import logo from '@/assets/GPM_Logo.svg';
+
+// Verificar si el usuario es admin
+let isAdmin = false;
+const user = Astro.locals.auth();
+const userId = user?.userId;
+
+if (userId) {
+  try {
+    const { clerkClient } = await import('@clerk/astro/server');
+    const fullUser = await clerkClient(Astro).users.getUser(userId);
+    const privateMetadata = fullUser.privateMetadata as { admin?: boolean };
+    isAdmin = privateMetadata?.admin === true;
+  } catch (error) {
+    console.error('Error obteniendo metadata del usuario:', error);
+  }
+}
 ---
 
 <header class="bg-gray-800 border-b border-gray-600">
@@ -45,16 +64,25 @@ import logo from '@/assets/GPM_Logo.svg';
       </SignedOut>
 
       <SignedIn>
-
         <div class="flex items-center space-x-4">
-          <!-- Botón hamburger
+          <!-- Enlaces de navegación para usuarios logueados -->
+          <div class="hidden md:flex items-center space-x-4">
+            {isAdmin && (
+              <a href="/privado/usuarios" class={adminLinkClasses}>
+                <span>👑</span>
+                <span>Admin</span>
+              </a>
+            )}
+          </div>
+
+          <!-- Botón hamburger para móvil -->
           <button type="button" class="md:hidden mobile-menu-toggle text-gray-400 hover:text-white focus:outline-none">
             <span class="sr-only">Abrir menú</span>
             <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
             </svg>
           </button>
-          -->
+
           <UserButton />
         </div>
       </SignedIn>
@@ -75,6 +103,14 @@ import logo from '@/assets/GPM_Logo.svg';
           </a> -->
         </SignedOut>
 
+        <SignedIn>
+          {isAdmin && (
+            <a href="/privado/usuarios" class={mobileAdminLinkClasses}>
+              <span>👑</span>
+              <span>Panel de Admin</span>
+            </a>
+          )}
+        </SignedIn>
       </div>
     </div>
   </nav>

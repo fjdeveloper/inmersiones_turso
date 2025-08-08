@@ -4,6 +4,7 @@ const isProtectedRoute = createRouteMatcher([
   '/privado/libro',
   '/privado/nueva',
   '/privado/edicion/(.*)',
+  '/privado/usuarios',
   '/api/inmersiones.json',
   '/api/usuarios.json',
 ]);

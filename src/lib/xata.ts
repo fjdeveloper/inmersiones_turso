@@ -252,6 +252,21 @@ export const getOtrosUsuarios = async (usuarioActualId: string) => {
     .getAll();
 };
 
+// Función para obtener todos los usuarios (solo para admin)
+export const getAllUsuarios = async () => {
+  return await XataDb.Usuarios.select([
+    'userid',
+    'first_name',
+    'last_name',
+    'email',
+    'phone',
+    'xata.createdAt',
+    'xata.updatedAt',
+  ])
+    .sort('xata.createdAt', 'desc')
+    .getAll();
+};
+
 // Función para actualizar first_name y last_name de un usuario
 export const updateUserName = async (
   userId: string,

@@ -1,0 +1,223 @@
+---
+import Privado from '@/layouts/Privado.astro';
+import { getAllUsuarios } from '@/lib/xata';
+
+const user = Astro.locals.auth();
+const userId = user?.userId;
+
+if (!userId) {
+  throw new Error('No tienes permisos para acceder a esta página');
+}
+
+// Verificar si el usuario es admin
+let isAdmin = false;
+try {
+  const { clerkClient } = await import('@clerk/astro/server');
+  const fullUser = await clerkClient(Astro).users.getUser(userId);
+  const privateMetadata = fullUser.privateMetadata as { admin?: boolean };
+  isAdmin = privateMetadata?.admin === true;
+} catch (error) {
+  console.error('Error obteniendo metadata del usuario:', error);
+}
+
+// Si no es admin, redirigir
+if (!isAdmin) {
+  return Astro.redirect('/privado/libro');
+}
+
+// Obtener todos los usuarios
+const usuarios = await getAllUsuarios();
+---
+
+<Privado>
+  <div class="text-center mb-8">
+    <h1 class="text-white text-3xl font-bold mb-2">👑 PANEL DE ADMINISTRACIÓN</h1>
+    <p class="text-gray-300">Gestión de usuarios del sistema</p>
+  </div>
+
+  <!-- Información de administrador -->
+  <div class="max-w-6xl mx-auto mb-6">
+    <div class="bg-yellow-900/30 border border-yellow-600/50 rounded-lg p-4">
+      <div class="flex items-center space-x-2">
+        <span class="text-yellow-400">⚠️</span>
+        <span class="text-sm text-yellow-100">
+          <strong>Panel de Administrador:</strong> Aquí puedes ver todos los usuarios registrados en el sistema.
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex justify-center mb-8">
+    <a href="/privado/libro" class="inline-flex items-center space-x-2 text-blue-400 hover:text-blue-300 transition-colors duration-200">
+      <span>←</span>
+      <span>Volver al registro de inmersiones</span>
+    </a>
+  </div>
+
+  <!-- Estadísticas generales -->
+  <div class="max-w-6xl mx-auto mb-8">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="bg-gray-800 border border-gray-600 rounded-xl p-6 text-center">
+        <div class="text-3xl mb-2">👥</div>
+        <h3 class="text-xl font-semibold text-white mb-1">Total Usuarios</h3>
+        <p class="text-3xl font-bold text-blue-400">{usuarios.length}</p>
+      </div>
+
+      <div class="bg-gray-800 border border-gray-600 rounded-xl p-6 text-center">
+        <div class="text-3xl mb-2">✅</div>
+        <h3 class="text-xl font-semibold text-white mb-1">Con Nombre</h3>
+        <p class="text-3xl font-bold text-green-400">
+          {usuarios.filter(u => u.first_name || u.last_name).length}
+        </p>
+      </div>
+
+      <div class="bg-gray-800 border border-gray-600 rounded-xl p-6 text-center">
+        <div class="text-3xl mb-2">📧</div>
+        <h3 class="text-xl font-semibold text-white mb-1">Con Email</h3>
+        <p class="text-3xl font-bold text-purple-400">
+          {usuarios.filter(u => u.email).length}
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lista de usuarios -->
+  <div class="max-w-6xl mx-auto">
+    <div class="bg-gray-800 border border-gray-600 rounded-xl shadow-xl overflow-hidden">
+      <div class="p-6 bg-gray-700 border-b border-gray-600">
+        <h2 class="text-xl font-bold text-white flex items-center space-x-2">
+          <span>📋</span>
+          <span>Lista de Usuarios Registrados</span>
+        </h2>
+      </div>
+
+      {usuarios.length === 0 ? (
+        <div class="text-center py-12">
+          <div class="text-6xl mb-4">👥</div>
+          <p class="text-gray-300 text-lg mb-2">No hay usuarios registrados</p>
+          <p class="text-gray-400">El sistema aún no tiene usuarios</p>
+        </div>
+      ) : (
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead class="bg-gray-700">
+              <tr class="text-left">
+                <th class="px-6 py-4 text-sm font-medium text-gray-300">Usuario</th>
+                <th class="px-6 py-4 text-sm font-medium text-gray-300">Email</th>
+                <th class="px-6 py-4 text-sm font-medium text-gray-300">Teléfono</th>
+                <th class="px-6 py-4 text-sm font-medium text-gray-300">Fecha Registro</th>
+                <th class="px-6 py-4 text-sm font-medium text-gray-300">Última Actualización</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-600">
+              {usuarios.map((usuario, index) => (
+                <tr class="hover:bg-gray-700/50 transition-colors duration-200">
+                  <td class="px-6 py-4">
+                    <div class="flex items-center space-x-3">
+                      <div class="bg-blue-600 rounded-full p-2">
+                        <span class="text-white text-sm">👤</span>
+                      </div>
+                      <div>
+                        <p class="text-white font-medium">
+                          {usuario.first_name || usuario.last_name
+                            ? `${usuario.first_name || ''} ${usuario.last_name || ''}`.trim()
+                            : 'Sin nombre'
+                          }
+                        </p>
+                        <p class="text-gray-400 text-xs">ID: {usuario.userid}</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-6 py-4">
+                    <span class="text-gray-300">
+                      {usuario.email || 'No especificado'}
+                    </span>
+                  </td>
+                  <td class="px-6 py-4">
+                    <span class="text-gray-300">
+                      {usuario.phone || 'No especificado'}
+                    </span>
+                  </td>
+                  <td class="px-6 py-4">
+                    <span class="text-gray-300 text-sm">
+                      {usuario.xata?.createdAt
+                        ? new Date(usuario.xata.createdAt).toLocaleDateString('es-ES', {
+                            year: 'numeric',
+                            month: 'short',
+                            day: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit'
+                          })
+                        : 'No disponible'
+                      }
+                    </span>
+                  </td>
+                  <td class="px-6 py-4">
+                    <span class="text-gray-300 text-sm">
+                      {usuario.xata?.updatedAt
+                        ? new Date(usuario.xata.updatedAt).toLocaleDateString('es-ES', {
+                            year: 'numeric',
+                            month: 'short',
+                            day: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit'
+                          })
+                        : 'No disponible'
+                      }
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  </div>
+
+  <!-- Información adicional -->
+  <div class="max-w-6xl mx-auto mt-8">
+    <div class="bg-gray-800 border border-gray-600 rounded-xl p-6">
+      <h3 class="text-lg font-semibold text-white mb-3 flex items-center space-x-2">
+        <span class="text-blue-400">ℹ️</span>
+        <span>Información del Panel</span>
+      </h3>
+      <div class="text-sm text-gray-300 space-y-2">
+        <p>• Los usuarios se muestran ordenados por fecha de registro (más recientes primero)</p>
+        <p>• Los datos se sincronizan automáticamente con Clerk cuando los usuarios se registran</p>
+        <p>• Solo los administradores pueden acceder a este panel</p>
+        <p>• Los datos se actualizan en tiempo real</p>
+      </div>
+    </div>
+  </div>
+</Privado>
+
+<style>
+  /* Estilo para hacer la tabla más responsive */
+  @media (max-width: 768px) {
+    table {
+      font-size: 0.875rem;
+    }
+
+    th, td {
+      padding: 0.75rem 0.5rem;
+    }
+  }
+
+  /* Animación para las filas de la tabla */
+  tbody tr {
+    animation: fadeIn 0.3s ease-in-out;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+</style>
+</Privado>
