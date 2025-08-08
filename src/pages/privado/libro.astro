@@ -5,10 +5,24 @@ import { getLibro, getOrCreateUser } from "@lib/xata.ts"
 const user = Astro.locals.auth()
 const userId = user?.userId
 
+
 if (!userId) {
   // desviamos a la página 500.astro en caso de no estar logueado
   throw new Error('No tienes permisos para acceder a esta página');
+}else {
+  // Obtener el usuario completo desde Clerk
+  const { clerkClient } = await import('@clerk/astro/server');
+
+  try {
+    const fullUser = await clerkClient(Astro).users.getUser(userId);
+    const privateMetadata = fullUser.privateMetadata;
+
+    console.log('Private metadata:', privateMetadata);
+  } catch (error) {
+    console.error('Error obteniendo usuario:', error);
+  }
 }
+
 
 // Obtener o crear el usuario en la base de datos
 let usuario;
