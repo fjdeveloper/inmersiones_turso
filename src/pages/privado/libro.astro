@@ -74,10 +74,20 @@ const libro = await getLibro(userId)
     <p class="text-gray-300">Tu historial de aventuras submarinas</p>
   </div>
 
-  <div class="flex justify-center mb-6">
+  <div class="flex flex-col sm:flex-row justify-center items-center gap-4 mb-6">
     <a href="/privado/nueva" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors duration-200 shadow-lg">
       ➕ Añadir nueva inmersión
     </a>
+    {libro.length > 0 && (
+      <button
+        id="exportCsvBtn"
+        class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors duration-200 shadow-lg flex items-center space-x-2"
+      >
+        <span>📊</span>
+        <span>Exportar a CSV</span>
+      </button>
+    )}
+  </div>
   </div>
 
   <div class="space-y-4">
@@ -180,3 +190,102 @@ const libro = await getLibro(userId)
   </div>
 
 </Privado>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const exportCsvBtn = document.getElementById('exportCsvBtn');
+    if (exportCsvBtn) {
+      exportCsvBtn.addEventListener('click', exportToCSV);
+    }
+  });
+
+  async function exportToCSV() {
+    try {
+      // Deshabilitar botón durante la descarga
+      const btn = document.getElementById('exportCsvBtn') as HTMLButtonElement;
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span>⏳</span><span>Generando CSV...</span>';
+      }
+
+      // Realizar petición a la API
+      const response = await fetch('/api/export-csv.csv', {
+        method: 'GET',
+        headers: {
+          'Accept': 'text/csv',
+        },
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Error al generar el archivo CSV');
+      }
+
+      // Obtener el nombre del archivo desde la cabecera Content-Disposition
+      const contentDisposition = response.headers.get('content-disposition');
+      let filename = 'inmersiones.csv';
+
+      if (contentDisposition) {
+        const filenameMatch = contentDisposition.match(/filename="(.+)"/);
+        if (filenameMatch) {
+          filename = filenameMatch[1];
+        }
+      }
+
+      // Crear blob y descargar archivo
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+
+      // Limpiar
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+
+      // Mostrar mensaje de éxito
+      showToast('✅ CSV exportado correctamente', 'success');
+
+    } catch (error) {
+      console.error('Error al exportar CSV:', error);
+      const errorMessage = error instanceof Error ? error.message : 'Error desconocido';
+      showToast(`❌ Error: ${errorMessage}`, 'error');
+    } finally {
+      // Rehabilitar botón
+      const btn = document.getElementById('exportCsvBtn') as HTMLButtonElement;
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = '<span>📊</span><span>Exportar a CSV</span>';
+      }
+    }
+  }
+
+  // Función para mostrar notificaciones toast
+  function showToast(message: string, type: 'success' | 'error' = 'success') {
+    const toast = document.createElement('div');
+    toast.className = `fixed top-4 right-4 z-50 px-6 py-3 rounded-lg text-white font-medium shadow-lg transition-all duration-300 transform translate-x-full ${
+      type === 'success' ? 'bg-green-600' : 'bg-red-600'
+    }`;
+    toast.textContent = message;
+
+    document.body.appendChild(toast);
+
+    // Animar entrada
+    setTimeout(() => {
+      toast.style.transform = 'translateX(0)';
+    }, 100);
+
+    // Remover después de 4 segundos
+    setTimeout(() => {
+      toast.style.transform = 'translateX(100%)';
+      setTimeout(() => {
+        if (document.body.contains(toast)) {
+          document.body.removeChild(toast);
+        }
+      }, 300);
+    }, 4000);
+  }
+</script>

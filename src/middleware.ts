@@ -7,6 +7,7 @@ const isProtectedRoute = createRouteMatcher([
   '/privado/usuarios',
   '/api/inmersiones.json',
   '/api/usuarios.json',
+  '/api/export-csv.csv',
 ]);
 
 export const onRequest = clerkMiddleware((auth, context) => {

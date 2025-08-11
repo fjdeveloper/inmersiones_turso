@@ -307,3 +307,167 @@ export const updateUserName = async (
     throw error;
   }
 };
+
+// Función para exportar inmersiones del usuario a CSV
+export const exportInmersionesToCSV = async (userId: string) => {
+  try {
+    // Obtener todas las inmersiones del usuario
+    const inmersiones = await XataDb.Libros.select([
+      'numero',
+      'titulo',
+      'fecha',
+      'hora_inicio',
+      'profundidad',
+      'duracion',
+      'lugar',
+      'municipio',
+      'provincia',
+      'pais',
+      'companeros',
+      'tipo',
+      'nitrox',
+      'desde',
+      'visibilidad',
+      'corriente',
+      'temperatura',
+      'primera_parada_metros',
+      'primera_parada_minutos',
+      'segunda_parada_metros',
+      'segunda_parada_minutos',
+      'tercera_parada_metros',
+      'tercera_parada_minutos',
+      'quien_firma',
+      'titulo_firma',
+      'notas',
+    ])
+      .filter({ userid: userId })
+      .sort('numero', 'asc')
+      .getAll();
+
+    console.log('Número de inmersiones encontradas:', inmersiones.length);
+    console.log('Inmersiones:', inmersiones);
+
+    // Cabeceras del CSV
+    const headers = [
+      'Numero',
+      'Titulo',
+      'Fecha',
+      'Hora_Inicio',
+      'Profundidad_m',
+      'Duracion_min',
+      'Lugar',
+      'Municipio',
+      'Provincia',
+      'Pais',
+      'Companeros',
+      'Tipo',
+      'Nitrox',
+      'Desde',
+      'Visibilidad',
+      'Corriente',
+      'Temperatura',
+      'Primera_Parada_Metros',
+      'Primera_Parada_Minutos',
+      'Segunda_Parada_Metros',
+      'Segunda_Parada_Minutos',
+      'Tercera_Parada_Metros',
+      'Tercera_Parada_Minutos',
+      'Quien_Firma',
+      'Titulo_Firma',
+      'Observaciones',
+    ];
+
+    // Función para escapar valores CSV
+    const escapeCSV = (value: any): string => {
+      if (value === null || value === undefined) {
+        return '';
+      }
+
+      const str = String(value);
+
+      // Si contiene comas, comillas o saltos de línea, envolver en comillas
+      if (
+        str.includes(',') ||
+        str.includes('"') ||
+        str.includes('\n') ||
+        str.includes('\r')
+      ) {
+        // Escapar comillas dobles duplicándolas
+        return `"${str.replace(/"/g, '""')}"`;
+      }
+
+      return str;
+    };
+
+    // Formatear fecha para CSV
+    const formatFecha = (fecha: any): string => {
+      if (!fecha) return '';
+
+      try {
+        const date = new Date(fecha);
+        return date.toLocaleDateString('es-ES');
+      } catch {
+        return String(fecha);
+      }
+    };
+
+    // Convertir inmersiones a filas CSV
+    const csvRows = inmersiones.map((inmersion) => {
+      return [
+        escapeCSV(inmersion.numero),
+        escapeCSV(inmersion.titulo),
+        escapeCSV(formatFecha(inmersion.fecha)),
+        escapeCSV(inmersion.hora_inicio),
+        escapeCSV(inmersion.profundidad),
+        escapeCSV(inmersion.duracion),
+        escapeCSV(inmersion.lugar),
+        escapeCSV(inmersion.municipio),
+        escapeCSV(inmersion.provincia),
+        escapeCSV(inmersion.pais),
+        escapeCSV(inmersion.companeros),
+        escapeCSV(inmersion.tipo),
+        escapeCSV(inmersion.nitrox),
+        escapeCSV(inmersion.desde),
+        escapeCSV(inmersion.visibilidad),
+        escapeCSV(inmersion.corriente),
+        escapeCSV(inmersion.temperatura),
+        escapeCSV(inmersion.primera_parada_metros),
+        escapeCSV(inmersion.primera_parada_minutos),
+        escapeCSV(inmersion.segunda_parada_metros),
+        escapeCSV(inmersion.segunda_parada_minutos),
+        escapeCSV(inmersion.tercera_parada_metros),
+        escapeCSV(inmersion.tercera_parada_minutos),
+        escapeCSV(inmersion.quien_firma),
+        escapeCSV(inmersion.titulo_firma),
+        escapeCSV(inmersion.notas),
+      ].join(',');
+    });
+
+    // Construir CSV completo
+    const csvContent = [headers.join(','), ...csvRows].join('\n');
+
+    console.log('CSV generado. Longitud:', csvContent.length);
+    console.log(
+      'Primeras 200 caracteres del CSV:',
+      csvContent.substring(0, 200)
+    );
+
+    return {
+      success: true,
+      data: csvContent,
+      filename: `inmersiones_${userId}_${
+        new Date().toISOString().split('T')[0]
+      }.csv`,
+      count: inmersiones.length,
+    };
+  } catch (error) {
+    console.error('Error al exportar inmersiones a CSV:', error);
+    return {
+      success: false,
+      error: 'Error al generar el archivo CSV',
+      data: null,
+      filename: null,
+      count: 0,
+    };
+  }
+};
