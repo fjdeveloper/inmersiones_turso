@@ -308,6 +308,29 @@ export const updateUserName = async (
   }
 };
 
+// Función auxiliar para obtener el nombre completo de un usuario por su ID
+export const getUserFullName = async (userId: string): Promise<string> => {
+  try {
+    if (!userId) return '';
+
+    const usuario = await XataDb.Usuarios.filter({ userid: userId }).getFirst();
+
+    if (!usuario) return userId; // Si no se encuentra, devolver el ID original
+
+    const firstName = usuario.first_name || '';
+    const lastName = usuario.last_name || '';
+
+    if (firstName || lastName) {
+      return `${firstName} ${lastName}`.trim();
+    }
+
+    return userId; // Si no hay nombre, devolver el ID
+  } catch (error) {
+    console.error('Error al obtener nombre de usuario:', error);
+    return userId; // En caso de error, devolver el ID original
+  }
+};
+
 // Función para exportar inmersiones del usuario a CSV
 export const exportInmersionesToCSV = async (userId: string) => {
   try {
@@ -411,37 +434,48 @@ export const exportInmersionesToCSV = async (userId: string) => {
       }
     };
 
-    // Convertir inmersiones a filas CSV
-    const csvRows = inmersiones.map((inmersion) => {
-      return [
-        escapeCSV(inmersion.numero),
-        escapeCSV(inmersion.titulo),
-        escapeCSV(formatFecha(inmersion.fecha)),
-        escapeCSV(inmersion.hora_inicio),
-        escapeCSV(inmersion.profundidad),
-        escapeCSV(inmersion.duracion),
-        escapeCSV(inmersion.lugar),
-        escapeCSV(inmersion.municipio),
-        escapeCSV(inmersion.provincia),
-        escapeCSV(inmersion.pais),
-        escapeCSV(inmersion.companeros),
-        escapeCSV(inmersion.tipo),
-        escapeCSV(inmersion.nitrox),
-        escapeCSV(inmersion.desde),
-        escapeCSV(inmersion.visibilidad),
-        escapeCSV(inmersion.corriente),
-        escapeCSV(inmersion.temperatura),
-        escapeCSV(inmersion.primera_parada_metros),
-        escapeCSV(inmersion.primera_parada_minutos),
-        escapeCSV(inmersion.segunda_parada_metros),
-        escapeCSV(inmersion.segunda_parada_minutos),
-        escapeCSV(inmersion.tercera_parada_metros),
-        escapeCSV(inmersion.tercera_parada_minutos),
-        escapeCSV(inmersion.quien_firma),
-        escapeCSV(inmersion.titulo_firma),
-        escapeCSV(inmersion.notas),
-      ].join(',');
-    });
+    // Convertir inmersiones a filas CSV (usando async para resolver nombres)
+    const csvRows = await Promise.all(
+      inmersiones.map(async (inmersion) => {
+        // Resolver el nombre del usuario que firma
+        const nombreQuienFirma = inmersion.quien_firma
+          ? await getUserFullName(inmersion.quien_firma)
+          : '';
+
+        console.log(
+          `Inmersión ${inmersion.numero}: quien_firma ID: ${inmersion.quien_firma} -> Nombre: ${nombreQuienFirma}`
+        );
+
+        return [
+          escapeCSV(inmersion.numero),
+          escapeCSV(inmersion.titulo),
+          escapeCSV(formatFecha(inmersion.fecha)),
+          escapeCSV(inmersion.hora_inicio),
+          escapeCSV(inmersion.profundidad),
+          escapeCSV(inmersion.duracion),
+          escapeCSV(inmersion.lugar),
+          escapeCSV(inmersion.municipio),
+          escapeCSV(inmersion.provincia),
+          escapeCSV(inmersion.pais),
+          escapeCSV(inmersion.companeros),
+          escapeCSV(inmersion.tipo),
+          escapeCSV(inmersion.nitrox),
+          escapeCSV(inmersion.desde),
+          escapeCSV(inmersion.visibilidad),
+          escapeCSV(inmersion.corriente),
+          escapeCSV(inmersion.temperatura),
+          escapeCSV(inmersion.primera_parada_metros),
+          escapeCSV(inmersion.primera_parada_minutos),
+          escapeCSV(inmersion.segunda_parada_metros),
+          escapeCSV(inmersion.segunda_parada_minutos),
+          escapeCSV(inmersion.tercera_parada_metros),
+          escapeCSV(inmersion.tercera_parada_minutos),
+          escapeCSV(nombreQuienFirma), // Usar el nombre resuelto en lugar del ID
+          escapeCSV(inmersion.titulo_firma),
+          escapeCSV(inmersion.notas),
+        ].join(',');
+      })
+    );
 
     // Construir CSV completo
     const csvContent = [headers.join(','), ...csvRows].join('\n');
