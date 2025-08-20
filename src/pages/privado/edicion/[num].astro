@@ -236,21 +236,23 @@ const otrosUsuarios = await getOtrosUsuarios(userId);
             </select>
           </div>
 
-          <!-- Nitrox e Inmersión desde -->
+          <!-- Tipo de Mezcla e Inmersión desde -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div class="space-y-2">
               <label for="nitrox" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
                 <span class="text-teal-400">⚡</span>
-                <span>% de Nitrox</span>
+                <span>Tipo de Mezcla</span>
               </label>
-              <input
-                type="text"
+              <select
                 id="nitrox"
                 name="nitrox"
-                value={inmersion.nitrox || ''}
-                placeholder="Ej: 32%"
-                class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+                class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
               >
+                <option value="Aire" selected={inmersion.nitrox === 'Aire' || !inmersion.nitrox}>Aire</option>
+                <option value="Nitrox EAN32" selected={inmersion.nitrox === 'Nitrox EAN32'}>Nitrox EAN32</option>
+                <option value="Nitrox EAN36" selected={inmersion.nitrox === 'Nitrox EAN36'}>Nitrox EAN36</option>
+                <option value="Nitrox EAN40" selected={inmersion.nitrox === 'Nitrox EAN40'}>Nitrox EAN40</option>
+              </select>
             </div>
 
             <div class="space-y-2">

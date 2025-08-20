@@ -384,7 +384,7 @@ export const exportInmersionesToCSV = async (userId: string) => {
       'Pais',
       'Companeros',
       'Tipo',
-      'Nitrox',
+      'Tipo mezcla',
       'Desde',
       'Visibilidad',
       'Corriente',
