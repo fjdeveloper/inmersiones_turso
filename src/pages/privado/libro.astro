@@ -1,6 +1,7 @@
 ---
 import Privado from "@/layouts/Privado.astro"
-import { getLibro, getOrCreateUser } from "@lib/xata.ts"
+import InmersionModal from "@/components/InmersionModal.astro"
+import { getLibro, getOrCreateUser, getUsuarioById } from "@lib/xata.ts"
 
 const user = Astro.locals.auth()
 const userId = user?.userId
@@ -35,6 +36,20 @@ try {
 }
 
 const libro = await getLibro(userId)
+
+// Crear un mapa de usuarios para obtener nombres de firmantes
+const usuariosFirmantes = new Map();
+for (const inmersion of libro) {
+  if (inmersion.quien_firma && !usuariosFirmantes.has(inmersion.quien_firma)) {
+    const firmante = await getUsuarioById(inmersion.quien_firma);
+    if (firmante) {
+      const nombreCompleto = firmante.first_name || firmante.last_name
+        ? `${firmante.first_name || ''} ${firmante.last_name || ''}`.trim()
+        : `Usuario ${firmante.userid}`;
+      usuariosFirmantes.set(inmersion.quien_firma, nombreCompleto);
+    }
+  }
+}
 ---
 
 <Privado>
@@ -102,9 +117,9 @@ const libro = await getLibro(userId)
         <div class="bg-gray-800 border border-gray-600 rounded-xl p-6 shadow-lg hover:shadow-xl transition-shadow duration-200">
           <div class="flex justify-between items-start mb-4">
             <div class="flex items-center space-x-3">
-              <span class="bg-cyan-600 text-white px-3 py-1 rounded-full text-sm font-bold">
+              <button class="bg-cyan-600 hover:bg-cyan-500 text-white px-3 py-1 rounded-full text-sm font-bold cursor-pointer transition-colors duration-200 inmersion-btn" data-numero={item.numero}>
                 #{item.numero}
-              </span>
+              </button>
               <h2 class="text-white text-xl font-bold">{item.titulo}</h2>
             </div>
             <div class="flex items-center space-x-2">
@@ -189,7 +204,19 @@ const libro = await getLibro(userId)
     )}
   </div>
 
+  <!-- Componente Modal -->
+  <InmersionModal />
+
 </Privado>
+
+<script define:vars={{ inmersiones: libro, usuariosFirmantes: Object.fromEntries(usuariosFirmantes) }}>
+  // Inicializar el modal cuando se carga la página
+  document.addEventListener('DOMContentLoaded', () => {
+    if (window.inmersionModal) {
+      window.inmersionModal.init(inmersiones, usuariosFirmantes);
+    }
+  });
+</script>
 
 <script>
   document.addEventListener('DOMContentLoaded', () => {

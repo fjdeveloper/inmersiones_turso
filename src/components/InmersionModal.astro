@@ -1,0 +1,299 @@
+---
+// Componente Modal para mostrar detalles de inmersiones
+---
+
+<!-- Modal para mostrar detalles de la inmersión -->
+<div id="inmersionModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden items-center justify-center p-4">
+  <div class="bg-gray-800 border border-gray-600 rounded-xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+    <div class="p-6 bg-gray-700 border-b border-gray-600 flex justify-between items-center">
+      <h2 id="modalTitle" class="text-xl font-bold text-white flex items-center space-x-2">
+        <span>🌊</span>
+        <span>Detalles de la Inmersión</span>
+      </h2>
+      <button id="closeModalBtn" class="text-gray-400 hover:text-white transition-colors">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+
+    <div id="modalContent" class="p-6">
+      <!-- El contenido se llenará dinámicamente con JavaScript -->
+    </div>
+  </div>
+</div>
+
+<script>
+  // Definir tipos para las inmersiones
+  interface Inmersion {
+    numero: number;
+    titulo?: string;
+    fecha?: string;
+    hora_inicio?: string;
+    tipo?: string;
+    nitrox?: string;
+    lugar?: string;
+    municipio?: string;
+    provincia?: string;
+    pais?: string;
+    desde?: string;
+    profundidad?: number;
+    duracion?: number;
+    temperatura?: number;
+    visibilidad?: string;
+    corriente?: string;
+    primera_parada_metros?: number;
+    primera_parada_minutos?: number;
+    segunda_parada_metros?: number;
+    segunda_parada_minutos?: number;
+    tercera_parada_metros?: number;
+    tercera_parada_minutos?: number;
+    companeros?: string;
+    quien_firma?: string;
+    titulo_firma?: string;
+    notas?: string;
+  }
+
+  interface ModalObj {
+    inmersionesData: Inmersion[];
+    firmantesData: Record<string, string>;
+    init: (inmersiones: Inmersion[], usuariosFirmantes?: Record<string, string>) => void;
+    setupEventListeners: () => void;
+    open: (numeroInmersion: string) => void;
+    close: () => void;
+    generateContent: (inmersion: Inmersion) => string;
+  }
+
+  // Extender el tipo de window
+  declare global {
+    interface Window {
+      inmersionModal: ModalObj;
+    }
+  }
+
+  // Funciones globales para el modal
+  window.inmersionModal = {
+    inmersionesData: [],
+    firmantesData: {},
+
+    init: function(inmersiones: Inmersion[], usuariosFirmantes: Record<string, string> = {}): void {
+      this.inmersionesData = inmersiones;
+      this.firmantesData = usuariosFirmantes;
+      this.setupEventListeners();
+    },
+
+    setupEventListeners: function(): void {
+      // Event listener para el botón de cerrar
+      const closeBtn = document.getElementById('closeModalBtn');
+      if (closeBtn) {
+        closeBtn.addEventListener('click', this.close.bind(this));
+      }
+
+      // Cerrar modal al hacer clic fuera de él
+      const modalElement = document.getElementById('inmersionModal');
+      if (modalElement) {
+        modalElement.addEventListener('click', (e: Event) => {
+          if (e.target === modalElement) {
+            this.close();
+          }
+        });
+      }
+
+      // Añadir event listeners a los botones de inmersión
+      const inmersionButtons = document.querySelectorAll('.inmersion-btn');
+      inmersionButtons.forEach(button => {
+        button.addEventListener('click', (e: Event) => {
+          const target = e.target as HTMLElement;
+          const btnElement = target.closest('.inmersion-btn') as HTMLElement;
+          if (btnElement) {
+            const numeroInmersion = btnElement.getAttribute('data-numero');
+            if (numeroInmersion) {
+              this.open(numeroInmersion);
+            }
+          }
+        });
+      });
+
+      // Cerrar modal con Escape
+      document.addEventListener('keydown', (e: KeyboardEvent) => {
+        if (e.key === 'Escape') {
+          this.close();
+        }
+      });
+    },
+
+    open: function(numeroInmersion: string): void {
+      const inmersion = this.inmersionesData.find((i: Inmersion) => i.numero == parseInt(numeroInmersion));
+      if (!inmersion) return;
+
+      const modal = document.getElementById('inmersionModal');
+      const modalContent = document.getElementById('modalContent');
+      const modalTitle = document.getElementById('modalTitle');
+
+      if (!modal || !modalContent || !modalTitle) return;
+
+      modalTitle.innerHTML = `
+        <span>🌊</span>
+        <span>Inmersión #${inmersion.numero} - ${inmersion.titulo || 'Sin título'}</span>
+      `;
+
+      modalContent.innerHTML = this.generateContent(inmersion);
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    },
+
+    close: function(): void {
+      const modal = document.getElementById('inmersionModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    },
+
+    generateContent: function(inmersion: Inmersion): string {
+      return `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Información básica -->
+          <div class="space-y-4">
+            <h3 class="text-lg font-semibold text-white border-b border-gray-600 pb-2">📋 Información Básica</h3>
+            <div class="space-y-3">
+              <div>
+                <label class="text-sm text-gray-400">Título</label>
+                <p class="text-white">${inmersion.titulo || 'No especificado'}</p>
+              </div>
+              <div>
+                <label class="text-sm text-gray-400">Fecha</label>
+                <p class="text-white">${inmersion.fecha ? new Date(inmersion.fecha).toLocaleDateString('es-ES') : 'No especificada'}</p>
+              </div>
+              <div>
+                <label class="text-sm text-gray-400">Hora de inicio</label>
+                <p class="text-white">${inmersion.hora_inicio || 'No especificada'}</p>
+              </div>
+              <div>
+                <label class="text-sm text-gray-400">Tipo de inmersión</label>
+                <p class="text-white">${inmersion.tipo || 'No especificado'}</p>
+              </div>
+              <div>
+                <label class="text-sm text-gray-400">Tipo de mezcla</label>
+                <p class="text-white">${inmersion.nitrox || 'No especificado'}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Localización -->
+          <div class="space-y-4">
+            <h3 class="text-lg font-semibold text-white border-b border-gray-600 pb-2">📍 Localización</h3>
+            <div class="space-y-3">
+              <div>
+                <label class="text-sm text-gray-400">Lugar</label>
+                <p class="text-white">${inmersion.lugar || 'No especificado'}</p>
+              </div>
+              <div>
+                <label class="text-sm text-gray-400">Municipio</label>
+                <p class="text-white">${inmersion.municipio || 'No especificado'}</p>
+              </div>
+              <div>
+                <label class="text-sm text-gray-400">Provincia</label>
+                <p class="text-white">${inmersion.provincia || 'No especificado'}</p>
+              </div>
+              <div>
+                <label class="text-sm text-gray-400">País</label>
+                <p class="text-white">${inmersion.pais || 'No especificado'}</p>
+              </div>
+              <div>
+                <label class="text-sm text-gray-400">Desde</label>
+                <p class="text-white">${inmersion.desde || 'No especificado'}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Datos técnicos -->
+          <div class="space-y-4">
+            <h3 class="text-lg font-semibold text-white border-b border-gray-600 pb-2">📊 Datos Técnicos</h3>
+            <div class="space-y-3">
+              <div>
+                <label class="text-sm text-gray-400">Profundidad máxima</label>
+                <p class="text-white">${inmersion.profundidad ? inmersion.profundidad + 'm' : 'No especificada'}</p>
+              </div>
+              <div>
+                <label class="text-sm text-gray-400">Duración</label>
+                <p class="text-white">${inmersion.duracion ? inmersion.duracion + ' min' : 'No especificada'}</p>
+              </div>
+              <div>
+                <label class="text-sm text-gray-400">Temperatura</label>
+                <p class="text-white">${inmersion.temperatura ? inmersion.temperatura + '°C' : 'No especificada'}</p>
+              </div>
+              <div>
+                <label class="text-sm text-gray-400">Visibilidad</label>
+                <p class="text-white">${inmersion.visibilidad || 'No especificada'}</p>
+              </div>
+              <div>
+                <label class="text-sm text-gray-400">Corriente</label>
+                <p class="text-white">${inmersion.corriente || 'No especificada'}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Paradas de descompresión -->
+          <div class="space-y-4">
+            <h3 class="text-lg font-semibold text-white border-b border-gray-600 pb-2">⏱️ Paradas de Descompresión</h3>
+            <div class="space-y-3">
+              ${inmersion.primera_parada_metros || inmersion.primera_parada_minutos ? `
+                <div>
+                  <label class="text-sm text-gray-400">Primera parada</label>
+                  <p class="text-white">${inmersion.primera_parada_metros || 'N/A'}m - ${inmersion.primera_parada_minutos || 'N/A'} min</p>
+                </div>
+              ` : ''}
+              ${inmersion.segunda_parada_metros || inmersion.segunda_parada_minutos ? `
+                <div>
+                  <label class="text-sm text-gray-400">Segunda parada</label>
+                  <p class="text-white">${inmersion.segunda_parada_metros || 'N/A'}m - ${inmersion.segunda_parada_minutos || 'N/A'} min</p>
+                </div>
+              ` : ''}
+              ${inmersion.tercera_parada_metros || inmersion.tercera_parada_minutos ? `
+                <div>
+                  <label class="text-sm text-gray-400">Tercera parada</label>
+                  <p class="text-white">${inmersion.tercera_parada_metros || 'N/A'}m - ${inmersion.tercera_parada_minutos || 'N/A'} min</p>
+                </div>
+              ` : ''}
+              ${!inmersion.primera_parada_metros && !inmersion.primera_parada_minutos &&
+                !inmersion.segunda_parada_metros && !inmersion.segunda_parada_minutos &&
+                !inmersion.tercera_parada_metros && !inmersion.tercera_parada_minutos ?
+                '<p class="text-gray-400">No se registraron paradas de descompresión</p>' : ''}
+            </div>
+          </div>
+        </div>
+
+        <!-- Información adicional de ancho completo -->
+        <div class="mt-6 space-y-4">
+          <div>
+            <h3 class="text-lg font-semibold text-white border-b border-gray-600 pb-2 mb-3">👥 Compañeros</h3>
+            <p class="text-white">${inmersion.companeros || 'No especificados'}</p>
+          </div>
+
+          <div>
+            <h3 class="text-lg font-semibold text-white border-b border-gray-600 pb-2 mb-3">✍️ Firma</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="text-sm text-gray-400">Quién firma</label>
+                <p class="text-white">${inmersion.quien_firma ? (this.firmantesData[inmersion.quien_firma] || inmersion.quien_firma) : 'No especificado'}</p>
+              </div>
+              <div>
+                <label class="text-sm text-gray-400">Título</label>
+                <p class="text-white">${inmersion.titulo_firma || 'No especificado'}</p>
+              </div>
+            </div>
+          </div>
+
+          ${inmersion.notas ? `
+            <div>
+              <h3 class="text-lg font-semibold text-white border-b border-gray-600 pb-2 mb-3">📝 Notas</h3>
+              <p class="text-white whitespace-pre-wrap">${inmersion.notas}</p>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+  };
+</script>
