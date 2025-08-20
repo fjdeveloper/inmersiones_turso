@@ -17,12 +17,13 @@ import { SignedIn, SignedOut, SignInButton } from "@clerk/astro/components";
         </h1>
         <p class="text-xl md:text-2xl text-gray-300 mb-8 max-w-3xl mx-auto leading-relaxed">
           Documenta y organiza todas tus aventuras submarinas en un solo lugar.
-          Lleva un registro completo de cada inmersión con detalles técnicos, ubicaciones y observaciones.
+          Lleva un registro completo de cada inmersión con detalles técnicos, ubicaciones, observaciones
+          y exporta tus datos cuando los necesites.
         </p>
       </div>
 
       <!-- Características principales -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-16">
         <div class="bg-gray-800 border border-gray-600 rounded-xl p-6 text-center hover:bg-gray-750 transition-colors duration-200">
           <div class="text-4xl mb-4">📊</div>
           <h3 class="text-xl font-semibold text-white mb-3">Seguimiento Completo</h3>
@@ -44,6 +45,14 @@ import { SignedIn, SignedOut, SignInButton } from "@clerk/astro/components";
           <h3 class="text-xl font-semibold text-white mb-3">Observaciones Personales</h3>
           <p class="text-gray-300">
             Añade notas sobre la vida marina, condiciones especiales, compañeros de buceo y experiencias únicas.
+          </p>
+        </div>
+
+        <div class="bg-gray-800 border border-gray-600 rounded-xl p-6 text-center hover:bg-gray-750 transition-colors duration-200">
+          <div class="text-4xl mb-4">📄</div>
+          <h3 class="text-xl font-semibold text-white mb-3">Exportación CSV</h3>
+          <p class="text-gray-300">
+            Exporta todos tus registros a formato CSV para análisis externos, respaldos o compartir con instructores.
           </p>
         </div>
       </div>
@@ -74,6 +83,48 @@ import { SignedIn, SignedOut, SignInButton } from "@clerk/astro/components";
 
       </div>
 
+      <!-- Nuevas Funcionalidades -->
+      <div class="mt-16 mb-8">
+        <div class="bg-gradient-to-r from-blue-900/30 to-cyan-900/30 border border-blue-600/50 rounded-xl p-8 max-w-4xl mx-auto">
+          <div class="text-center mb-6">
+            <span class="text-4xl mb-4 block">🆕</span>
+            <h3 class="text-2xl font-semibold text-white mb-3">
+              ¡Nuevas Funcionalidades Disponibles!
+            </h3>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-gray-800/50 rounded-lg p-6 border border-gray-600/50">
+              <div class="flex items-center space-x-3 mb-4">
+                <span class="text-2xl">📄</span>
+                <h4 class="text-lg font-semibold text-white">Exportación a CSV</h4>
+              </div>
+              <p class="text-gray-300 text-sm leading-relaxed">
+                Descarga todos tus registros de inmersión en formato CSV para análisis en Excel,
+                respaldos de seguridad o para compartir con instructores y centros de buceo.
+              </p>
+            </div>
+
+            <div class="bg-gray-800/50 rounded-lg p-6 border border-gray-600/50">
+              <div class="flex items-center space-x-3 mb-4">
+                <span class="text-2xl">👑</span>
+                <h4 class="text-lg font-semibold text-white">Panel de Administración</h4>
+              </div>
+              <p class="text-gray-300 text-sm leading-relaxed">
+                Los administradores pueden gestionar usuarios, ver estadísticas del sistema
+                y supervisar el uso de la plataforma desde un panel dedicado.
+              </p>
+            </div>
+          </div>
+
+          <div class="mt-6 text-center">
+            <p class="text-sm text-blue-200">
+              ✨ Más funcionalidades en desarrollo constante para mejorar tu experiencia de buceo
+            </p>
+          </div>
+        </div>
+      </div>
+
       <!-- Información adicional -->
       <div class="mt-16 text-center">
         <div class="bg-gray-800 border border-gray-600 rounded-xl p-6 max-w-4xl mx-auto">
@@ -81,10 +132,16 @@ import { SignedIn, SignedOut, SignInButton } from "@clerk/astro/components";
             <span>🏆</span>
             <span>Desarrollado para el Club Deportivo Grupo Pino Multiaventura</span>
           </h3>
-          <p class="text-gray-300">
+          <p class="text-gray-300 mb-4">
             Una herramienta profesional diseñada por buceadores, para buceadores.
             Registra cada inmersión con la precisión que merece tu pasión por el mundo submarino.
           </p>
+          <div class="bg-green-900/20 border border-green-600/30 rounded-lg p-4 mb-4">
+            <p class="text-green-200 text-sm flex items-center justify-center space-x-2">
+              <span>📄</span>
+              <span><strong>¡Nuevo!</strong> Ahora puedes exportar todos tus registros a formato CSV</span>
+            </p>
+          </div>
           <div class="mt-4 pt-4 border-t border-gray-700">
             <p class="text-sm text-gray-400 flex items-center justify-center space-x-2">
               <span>👨‍💻</span>
