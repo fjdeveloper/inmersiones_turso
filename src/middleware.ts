@@ -5,6 +5,7 @@ const isProtectedRoute = createRouteMatcher([
   '/privado/nueva',
   '/privado/edicion/(.*)',
   '/privado/usuarios',
+  '/privado/inmersiones/(.*)',
   '/api/inmersiones.json',
   '/api/usuarios.json',
   '/api/export-csv.csv',

@@ -1,0 +1,239 @@
+---
+import Privado from '@/layouts/Privado.astro';
+import { getInmersionesByUserId, getUsuarioById } from '@/lib/xata';
+
+const user = Astro.locals.auth();
+const userId = user?.userId;
+
+if (!userId) {
+  throw new Error('No tienes permisos para acceder a esta página');
+}
+
+// Verificar si el usuario es admin
+let isAdmin = false;
+try {
+  const { clerkClient } = await import('@clerk/astro/server');
+  const fullUser = await clerkClient(Astro).users.getUser(userId);
+  const privateMetadata = fullUser.privateMetadata as { admin?: boolean };
+  isAdmin = privateMetadata?.admin === true;
+} catch (error) {
+  console.error('Error obteniendo metadata del usuario:', error);
+}
+
+// Si no es admin, redirigir
+if (!isAdmin) {
+  return Astro.redirect('/privado/libro');
+}
+
+// Obtener el ID del usuario a ver
+const targetUserId = Astro.params.userid;
+if (!targetUserId) {
+  return Astro.redirect('/privado/usuarios');
+}
+
+// Obtener datos del usuario e inmersiones
+const targetUser = await getUsuarioById(targetUserId);
+const inmersiones = await getInmersionesByUserId(targetUserId);
+
+if (!targetUser) {
+  return Astro.redirect('/privado/usuarios');
+}
+---
+
+<Privado>
+  <div class="text-center mb-8">
+    <h1 class="text-white text-3xl font-bold mb-2">🌊 INMERSIONES DEL USUARIO</h1>
+    <p class="text-gray-300">
+      {targetUser.first_name || targetUser.last_name
+        ? `${targetUser.first_name || ''} ${targetUser.last_name || ''}`.trim()
+        : `Usuario ${targetUser.userid}`
+      }
+    </p>
+  </div>
+
+  <div class="flex justify-center mb-8">
+    <a href="/privado/usuarios" class="inline-flex items-center space-x-2 text-blue-400 hover:text-blue-300 transition-colors duration-200">
+      <span>←</span>
+      <span>Volver al panel de usuarios</span>
+    </a>
+  </div>
+
+  <!-- Información del usuario -->
+  <div class="max-w-6xl mx-auto mb-8">
+    <div class="bg-gray-800 border border-gray-600 rounded-xl p-6">
+      <h2 class="text-xl font-bold text-white mb-4 flex items-center space-x-2">
+        <span>👤</span>
+        <span>Información del Usuario</span>
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+          <p class="text-gray-400 text-sm">Nombre</p>
+          <p class="text-white">
+            {targetUser.first_name || targetUser.last_name
+              ? `${targetUser.first_name || ''} ${targetUser.last_name || ''}`.trim()
+              : 'Sin nombre'
+            }
+          </p>
+        </div>
+        <div>
+          <p class="text-gray-400 text-sm">Email</p>
+          <p class="text-white">{targetUser.email || 'No especificado'}</p>
+        </div>
+        <div>
+          <p class="text-gray-400 text-sm">Total Inmersiones</p>
+          <p class="text-2xl font-bold text-blue-400">{inmersiones.length}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lista de inmersiones -->
+  <div class="max-w-6xl mx-auto">
+    <div class="bg-gray-800 border border-gray-600 rounded-xl shadow-xl overflow-hidden">
+      <div class="p-6 bg-gray-700 border-b border-gray-600">
+        <h2 class="text-xl font-bold text-white flex items-center space-x-2">
+          <span>📋</span>
+          <span>Registro de Inmersiones</span>
+          <span class="text-blue-400">({inmersiones.length})</span>
+        </h2>
+      </div>
+
+      {inmersiones.length === 0 ? (
+        <div class="text-center py-12">
+          <div class="text-6xl mb-4">🌊</div>
+          <p class="text-gray-300 text-lg mb-2">No hay inmersiones registradas</p>
+          <p class="text-gray-400">Este usuario aún no ha registrado ninguna inmersión</p>
+        </div>
+      ) : (
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead class="bg-gray-700">
+              <tr class="text-left">
+                <th class="px-6 py-4 text-sm font-medium text-gray-300">#</th>
+                <th class="px-6 py-4 text-sm font-medium text-gray-300">Título</th>
+                <th class="px-6 py-4 text-sm font-medium text-gray-300">Fecha</th>
+                <th class="px-6 py-4 text-sm font-medium text-gray-300">Lugar</th>
+                <th class="px-6 py-4 text-sm font-medium text-gray-300">Profundidad</th>
+                <th class="px-6 py-4 text-sm font-medium text-gray-300">Duración</th>
+                <th class="px-6 py-4 text-sm font-medium text-gray-300">Tipo</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-600">
+              {inmersiones.map((inmersion, index) => (
+                <tr class="hover:bg-gray-700/50 transition-colors duration-200">
+                  <td class="px-6 py-4">
+                    <span class="text-blue-400 font-medium">#{inmersion.numero}</span>
+                  </td>
+                  <td class="px-6 py-4">
+                    <p class="text-white font-medium">{inmersion.titulo}</p>
+                  </td>
+                  <td class="px-6 py-4">
+                    <span class="text-gray-300">
+                      {inmersion.fecha
+                        ? new Date(inmersion.fecha).toLocaleDateString('es-ES')
+                        : 'No especificada'
+                      }
+                    </span>
+                  </td>
+                  <td class="px-6 py-4">
+                    <span class="text-gray-300">
+                      {inmersion.lugar || 'No especificado'}
+                      {inmersion.municipio && `, ${inmersion.municipio}`}
+                    </span>
+                  </td>
+                  <td class="px-6 py-4">
+                    <span class="text-gray-300">
+                      {inmersion.profundidad ? `${inmersion.profundidad}m` : 'N/A'}
+                    </span>
+                  </td>
+                  <td class="px-6 py-4">
+                    <span class="text-gray-300">
+                      {inmersion.duracion ? `${inmersion.duracion} min` : 'N/A'}
+                    </span>
+                  </td>
+                  <td class="px-6 py-4">
+                    <span class="text-gray-300">
+                      {inmersion.tipo || 'No especificado'}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  </div>
+
+  <!-- Información adicional -->
+  <div class="max-w-6xl mx-auto mt-8">
+    <div class="bg-gray-800 border border-gray-600 rounded-xl p-6">
+      <h3 class="text-lg font-semibold text-white mb-3 flex items-center space-x-2">
+        <span class="text-blue-400">📊</span>
+        <span>Estadísticas de Inmersiones</span>
+      </h3>
+      {inmersiones.length > 0 && (
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="text-center">
+            <p class="text-2xl font-bold text-blue-400">
+              {(() => {
+                const profundidades = inmersiones.map(i => i.profundidad ? parseFloat(String(i.profundidad)) : 0).filter(p => p > 0);
+                return profundidades.length > 0 ? Math.max(...profundidades) : 0;
+              })()}m
+            </p>
+            <p class="text-gray-400 text-sm">Máxima Profundidad</p>
+          </div>
+          <div class="text-center">
+            <p class="text-2xl font-bold text-green-400">
+              {(() => {
+                const duraciones = inmersiones.map(i => i.duracion ? parseInt(String(i.duracion)) : 0).filter(d => d > 0);
+                return duraciones.length > 0 ? Math.max(...duraciones) : 0;
+              })()} min
+            </p>
+            <p class="text-gray-400 text-sm">Mayor Duración</p>
+          </div>
+          <div class="text-center">
+            <p class="text-2xl font-bold text-yellow-400">
+              {inmersiones.length > 0
+                ? inmersiones[0].fecha
+                  ? new Date(inmersiones[0].fecha).toLocaleDateString('es-ES')
+                  : 'N/A'
+                : 'N/A'
+              }
+            </p>
+            <p class="text-gray-400 text-sm">Última Inmersión</p>
+          </div>
+        </div>
+      )}
+    </div>
+  </div>
+</Privado>
+
+<style>
+  /* Estilo para hacer la tabla más responsive */
+  @media (max-width: 768px) {
+    table {
+      font-size: 0.875rem;
+    }
+
+    th, td {
+      padding: 0.75rem 0.5rem;
+    }
+  }
+
+  /* Animación para las filas de la tabla */
+  tbody tr {
+    animation: fadeIn 0.3s ease-in-out;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+</style>

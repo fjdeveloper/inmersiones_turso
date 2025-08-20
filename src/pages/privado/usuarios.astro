@@ -1,6 +1,6 @@
 ---
 import Privado from '@/layouts/Privado.astro';
-import { getAllUsuarios } from '@/lib/xata';
+import { getAllUsuarios, getInmersionesCountByUser } from '@/lib/xata';
 
 const user = Astro.locals.auth();
 const userId = user?.userId;
@@ -27,6 +27,14 @@ if (!isAdmin) {
 
 // Obtener todos los usuarios
 const usuarios = await getAllUsuarios();
+
+// Obtener el conteo de inmersiones para cada usuario
+const usuariosConInmersiones = await Promise.all(
+  usuarios.map(async (usuario) => {
+    const conteoInmersiones = usuario.userid ? await getInmersionesCountByUser(usuario.userid) : 0;
+    return { ...usuario, conteoInmersiones };
+  })
+);
 ---
 
 <Privado>
@@ -60,22 +68,22 @@ const usuarios = await getAllUsuarios();
       <div class="bg-gray-800 border border-gray-600 rounded-xl p-6 text-center">
         <div class="text-3xl mb-2">👥</div>
         <h3 class="text-xl font-semibold text-white mb-1">Total Usuarios</h3>
-        <p class="text-3xl font-bold text-blue-400">{usuarios.length}</p>
+        <p class="text-3xl font-bold text-blue-400">{usuariosConInmersiones.length}</p>
       </div>
 
       <div class="bg-gray-800 border border-gray-600 rounded-xl p-6 text-center">
         <div class="text-3xl mb-2">✅</div>
         <h3 class="text-xl font-semibold text-white mb-1">Con Nombre</h3>
         <p class="text-3xl font-bold text-green-400">
-          {usuarios.filter(u => u.first_name || u.last_name).length}
+          {usuariosConInmersiones.filter(u => u.first_name || u.last_name).length}
         </p>
       </div>
 
       <div class="bg-gray-800 border border-gray-600 rounded-xl p-6 text-center">
-        <div class="text-3xl mb-2">📧</div>
-        <h3 class="text-xl font-semibold text-white mb-1">Con Email</h3>
+        <div class="text-3xl mb-2">🌊</div>
+        <h3 class="text-xl font-semibold text-white mb-1">Total Inmersiones</h3>
         <p class="text-3xl font-bold text-purple-400">
-          {usuarios.filter(u => u.email).length}
+          {usuariosConInmersiones.reduce((total, u) => total + u.conteoInmersiones, 0)}
         </p>
       </div>
     </div>
@@ -91,7 +99,7 @@ const usuarios = await getAllUsuarios();
         </h2>
       </div>
 
-      {usuarios.length === 0 ? (
+              {usuariosConInmersiones.length === 0 ? (
         <div class="text-center py-12">
           <div class="text-6xl mb-4">👥</div>
           <p class="text-gray-300 text-lg mb-2">No hay usuarios registrados</p>
@@ -105,12 +113,13 @@ const usuarios = await getAllUsuarios();
                 <th class="px-6 py-4 text-sm font-medium text-gray-300">Usuario</th>
                 <th class="px-6 py-4 text-sm font-medium text-gray-300">Email</th>
                 <th class="px-6 py-4 text-sm font-medium text-gray-300">Teléfono</th>
+                <th class="px-6 py-4 text-sm font-medium text-gray-300">Inmersiones</th>
                 <th class="px-6 py-4 text-sm font-medium text-gray-300">Fecha Registro</th>
-                <th class="px-6 py-4 text-sm font-medium text-gray-300">Última Actualización</th>
+                <th class="px-6 py-4 text-sm font-medium text-gray-300">Acciones</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-600">
-              {usuarios.map((usuario, index) => (
+              {usuariosConInmersiones.map((usuario, index) => (
                 <tr class="hover:bg-gray-700/50 transition-colors duration-200">
                   <td class="px-6 py-4">
                     <div class="flex items-center space-x-3">
@@ -139,6 +148,14 @@ const usuarios = await getAllUsuarios();
                     </span>
                   </td>
                   <td class="px-6 py-4">
+                    <div class="flex items-center space-x-2">
+                      <span class="text-2xl font-bold text-blue-400">
+                        {usuario.conteoInmersiones}
+                      </span>
+                      <span class="text-gray-400 text-sm">inmersiones</span>
+                    </div>
+                  </td>
+                  <td class="px-6 py-4">
                     <span class="text-gray-300 text-sm">
                       {usuario.xata?.createdAt
                         ? new Date(usuario.xata.createdAt).toLocaleDateString('es-ES', {
@@ -153,18 +170,15 @@ const usuarios = await getAllUsuarios();
                     </span>
                   </td>
                   <td class="px-6 py-4">
-                    <span class="text-gray-300 text-sm">
-                      {usuario.xata?.updatedAt
-                        ? new Date(usuario.xata.updatedAt).toLocaleDateString('es-ES', {
-                            year: 'numeric',
-                            month: 'short',
-                            day: 'numeric',
-                            hour: '2-digit',
-                            minute: '2-digit'
-                          })
-                        : 'No disponible'
-                      }
-                    </span>
+                    <div class="flex space-x-2">
+                      <a
+                        href={`/privado/inmersiones/${usuario.userid}`}
+                        class="inline-flex items-center px-3 py-1 text-xs font-medium text-blue-400 bg-blue-900/30 border border-blue-600/50 rounded-md hover:bg-blue-900/50 transition-colors duration-200"
+                      >
+                        <span class="mr-1">🌊</span>
+                        Ver Inmersiones
+                      </a>
+                    </div>
                   </td>
                 </tr>
               ))}

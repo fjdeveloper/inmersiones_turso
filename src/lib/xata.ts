@@ -505,3 +505,65 @@ export const exportInmersionesToCSV = async (userId: string) => {
     };
   }
 };
+
+// Función para obtener el conteo de inmersiones por usuario
+export const getInmersionesCountByUser = async (userId: string) => {
+  try {
+    const inmersiones = await XataDb.Libros.filter({ userid: userId }).getAll();
+    return inmersiones.length;
+  } catch (error) {
+    console.error('Error obteniendo conteo de inmersiones:', error);
+    return 0;
+  }
+};
+
+// Función para obtener todas las inmersiones de un usuario (para admin)
+export const getInmersionesByUserId = async (userId: string) => {
+  try {
+    return await XataDb.Libros.select([
+      'userid',
+      'titulo',
+      'fecha',
+      'numero',
+      'hora_inicio',
+      'profundidad',
+      'duracion',
+      'lugar',
+      'municipio',
+      'provincia',
+      'pais',
+      'companeros',
+      'tipo',
+      'nitrox',
+      'desde',
+      'visibilidad',
+      'corriente',
+      'temperatura',
+      'primera_parada_metros',
+      'primera_parada_minutos',
+      'segunda_parada_metros',
+      'segunda_parada_minutos',
+      'tercera_parada_metros',
+      'tercera_parada_minutos',
+      'quien_firma',
+      'titulo_firma',
+      'notas',
+    ])
+      .filter({ userid: userId })
+      .sort('numero', 'desc')
+      .getAll();
+  } catch (error) {
+    console.error('Error obteniendo inmersiones del usuario:', error);
+    return [];
+  }
+};
+
+// Función para obtener un usuario por ID
+export const getUsuarioById = async (userId: string) => {
+  try {
+    return await XataDb.Usuarios.filter({ userid: userId }).getFirst();
+  } catch (error) {
+    console.error('Error obteniendo usuario:', error);
+    return null;
+  }
+};
