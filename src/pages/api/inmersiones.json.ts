@@ -82,6 +82,24 @@ export const POST: APIRoute = async ({ request }) => {
     }
 
     try {
+      // Verificar si ya existe una inmersión con el mismo número para este usuario
+      const numeroExiste = await verificarNumeroInmersionDuplicado(
+        parsedData.data.numero,
+        parsedData.data.userid
+      );
+
+      if (numeroExiste) {
+        return new Response(
+          JSON.stringify({
+            message: `Ya existe una inmersión con el número ${parsedData.data.numero}`,
+            error: 'NUMERO_DUPLICADO',
+          }),
+          {
+            status: 409, // Conflict
+          }
+        );
+      }
+
       const libro = await insertInmersion({ ...parsedData.data });
 
       console.log('Inmersión insertada:', libro);

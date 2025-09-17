@@ -667,6 +667,40 @@ const otrosUsuarios = await getOtrosUsuarios(userId);
       duracionInput.addEventListener('change', calcularHoraFin);
       duracionInput.addEventListener('input', calcularHoraFin);
     }
+
+    // Validación del número de inmersión duplicado
+    const numeroInput = document.getElementById('numero') as HTMLInputElement;
+    let timeoutId: NodeJS.Timeout;
+
+    if (numeroInput) {
+      numeroInput.addEventListener('input', function(this: HTMLInputElement) {
+        // Limpiar timeout anterior
+        clearTimeout(timeoutId);
+
+        // Limpiar estilos previos
+        this.classList.remove('border-red-500', 'border-green-500');
+        const existingMessage = this.parentElement?.querySelector('.numero-validation-message');
+        if (existingMessage) {
+          existingMessage.remove();
+        }
+
+        const numero = parseInt(this.value);
+        if (!numero || numero < 1) return;
+
+        // Debounce: esperar 500ms antes de validar
+        timeoutId = setTimeout(() => {
+          if (numero > 0) {
+            this.classList.add('border-green-500');
+
+            // Crear mensaje de validación
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'numero-validation-message text-xs text-green-400 mt-1';
+            messageDiv.textContent = '✓ Número válido';
+            this.parentElement?.appendChild(messageDiv);
+          }
+        }, 500);
+      });
+    }
   });
 
   const form = document.querySelector('#libro') as HTMLFormElement
@@ -691,6 +725,25 @@ const otrosUsuarios = await getOtrosUsuarios(userId);
       // volver al registro de inmersiones
       window.location.href = '/privado/libro';
     } else {
+      // Manejar error específico de número duplicado
+      if (result.error === 'NUMERO_DUPLICADO') {
+        const numeroInput = document.getElementById('numero') as HTMLInputElement;
+        if (numeroInput) {
+          numeroInput.classList.add('border-red-500');
+          numeroInput.focus();
+
+          // Mostrar mensaje de error específico
+          const existingMessage = numeroInput.parentElement?.querySelector('.numero-validation-message');
+          if (existingMessage) {
+            existingMessage.remove();
+          }
+
+          const errorDiv = document.createElement('div');
+          errorDiv.className = 'numero-validation-message text-xs text-red-400 mt-1';
+          errorDiv.textContent = '❌ ' + result.message;
+          numeroInput.parentElement?.appendChild(errorDiv);
+        }
+      }
       alert(result.message);
     }
   });

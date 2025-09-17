@@ -822,6 +822,25 @@ const otrosUsuarios = await getOtrosUsuarios(userId);
         alert('Inmersión actualizada con éxito');
         window.location.href = '/privado/libro';
       } else {
+        // Manejar error específico de número duplicado
+        if (result.message && result.message.includes('Ya existe una inmersión con el número')) {
+          const numeroInput = document.getElementById('numero') as HTMLInputElement;
+          if (numeroInput) {
+            numeroInput.classList.add('border-red-500');
+            numeroInput.focus();
+
+            // Mostrar mensaje de error específico
+            const existingMessage = numeroInput.parentElement?.querySelector('.numero-validation-message');
+            if (existingMessage) {
+              existingMessage.remove();
+            }
+
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'numero-validation-message text-xs text-red-400 mt-1';
+            errorDiv.textContent = '❌ ' + result.message;
+            numeroInput.parentElement?.appendChild(errorDiv);
+          }
+        }
         alert(result.message || 'Error al actualizar la inmersión');
       }
     });
