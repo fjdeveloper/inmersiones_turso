@@ -19,10 +19,6 @@ const tables = [
     foreignKeys: {},
     primaryKey: [],
     uniqueConstraints: {
-      Libros__pgroll_new_numero_key: {
-        name: "Libros__pgroll_new_numero_key",
-        columns: ["numero"],
-      },
       _pgroll_new_Libros_xata_id_key: {
         name: "_pgroll_new_Libros_xata_id_key",
         columns: ["xata_id"],
@@ -113,7 +109,7 @@ const tables = [
         name: "numero",
         type: "int",
         notNull: false,
-        unique: true,
+        unique: false,
         defaultValue: null,
         comment: "",
       },
@@ -233,6 +229,14 @@ const tables = [
         name: "userid",
         type: "text",
         notNull: true,
+        unique: false,
+        defaultValue: null,
+        comment: "",
+      },
+      {
+        name: "usuarioid",
+        type: "text",
+        notNull: false,
         unique: false,
         defaultValue: null,
         comment: "",
