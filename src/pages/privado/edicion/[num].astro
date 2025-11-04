@@ -601,8 +601,8 @@ const otrosUsuarios = await getOtrosUsuarios(userId);
                 <option value="">Seleccionar firmante</option>
                 {otrosUsuarios.map((usuario) => (
                   <option
-                    value={usuario.userid}
-                    selected={inmersion.quien_firma === usuario.userid}
+                    value={usuario.id}
+                    selected={inmersion.quien_firma === usuario.id}
                   >
                     {`${usuario.first_name} ${usuario.last_name}`.trim()}
                   </option>

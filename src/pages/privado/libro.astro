@@ -1,7 +1,7 @@
 ---
 import Privado from "@/layouts/Privado.astro"
 import InmersionModal from "@/components/InmersionModal.astro"
-import { getLibro, getOrCreateUser, getUsuarioById } from "@lib/xata.ts"
+import { getLibro, getOrCreateUser, getUsuarioById, getUsuarioByXataId } from "@lib/xata.ts"
 
 const user = Astro.locals.auth()
 const userId = user?.userId
@@ -39,10 +39,12 @@ try {
 const libro = await getLibro(userId)
 
 // Crear un mapa de usuarios para obtener nombres de firmantes
+// quien_firma ahora contiene el xata_id del usuario
 const usuariosFirmantes = new Map();
 for (const inmersion of libro) {
   if (inmersion.quien_firma && !usuariosFirmantes.has(inmersion.quien_firma)) {
-    const firmante = await getUsuarioById(inmersion.quien_firma);
+    // Como quien_firma contiene el xata_id, usamos getUsuarioByXataId
+    const firmante = await getUsuarioByXataId(inmersion.quien_firma);
     if (firmante) {
       const nombreCompleto = firmante.first_name || firmante.last_name
         ? `${firmante.first_name || ''} ${firmante.last_name || ''}`.trim()

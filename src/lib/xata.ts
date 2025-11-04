@@ -86,9 +86,19 @@ export const insertInmersion = async (data: {
     throw new Error('Usuario no encontrado');
   }
 
+  // Convertir quien_firma de userid (Clerk) a xata_id si está presente
+  let quienFirmaXataId = data.quien_firma;
+  if (data.quien_firma) {
+    const firmanteXataId = await getUsuarioIdByUserId(data.quien_firma);
+    if (firmanteXataId) {
+      quienFirmaXataId = firmanteXataId;
+    }
+  }
+
   return await XataDb.Libros.create({
     ...data,
     usuarioid, // Agregar el usuarioid al crear el registro
+    quien_firma: quienFirmaXataId, // Usar el xata_id del firmante
   });
 };
 
@@ -162,9 +172,19 @@ export const updateInmersion = async (
     throw new Error('Usuario no encontrado');
   }
 
+  // Convertir quien_firma de userid (Clerk) a xata_id si está presente
+  let quienFirmaXataId = data.quien_firma;
+  if (data.quien_firma) {
+    const firmanteXataId = await getUsuarioIdByUserId(data.quien_firma);
+    if (firmanteXataId) {
+      quienFirmaXataId = firmanteXataId;
+    }
+  }
+
   return await XataDb.Libros.update(inmersionId, {
     ...data,
     usuarioid, // Actualizar también el usuarioid
+    quien_firma: quienFirmaXataId, // Usar el xata_id del firmante
   });
 };
 
@@ -438,6 +458,29 @@ export const getUserFullName = async (userId: string): Promise<string> => {
   }
 };
 
+// Función para obtener nombre completo por xata_id
+export const getUserFullNameById = async (xataId: string): Promise<string> => {
+  try {
+    if (!xataId) return '';
+
+    const usuario = await XataDb.Usuarios.read(xataId);
+
+    if (!usuario) return xataId; // Si no se encuentra, devolver el ID original
+
+    const firstName = usuario.first_name || '';
+    const lastName = usuario.last_name || '';
+
+    if (firstName || lastName) {
+      return `${firstName} ${lastName}`.trim();
+    }
+
+    return `Usuario ${usuario.userid}`; // Si no hay nombre, mostrar el userid
+  } catch (error) {
+    console.error('Error al obtener nombre de usuario por xata_id:', error);
+    return xataId; // En caso de error, devolver el ID original
+  }
+};
+
 // Función para exportar inmersiones del usuario a CSV
 export const exportInmersionesToCSV = async (userId: string) => {
   try {
@@ -556,13 +599,13 @@ export const exportInmersionesToCSV = async (userId: string) => {
     // Convertir inmersiones a filas CSV (usando async para resolver nombres)
     const csvRows = await Promise.all(
       inmersiones.map(async (inmersion) => {
-        // Resolver el nombre del usuario que firma
+        // Resolver el nombre del usuario que firma (quien_firma contiene xata_id)
         const nombreQuienFirma = inmersion.quien_firma
-          ? await getUserFullName(inmersion.quien_firma)
+          ? await getUserFullNameById(inmersion.quien_firma)
           : '';
 
         console.log(
-          `Inmersión ${inmersion.numero}: quien_firma ID: ${inmersion.quien_firma} -> Nombre: ${nombreQuienFirma}`
+          `Inmersión ${inmersion.numero}: quien_firma xata_id: ${inmersion.quien_firma} -> Nombre: ${nombreQuienFirma}`
         );
 
         return [
@@ -707,6 +750,16 @@ export const getUsuarioIdByUserId = async (
     return usuario?.id || null;
   } catch (error) {
     console.error('Error obteniendo usuarioid:', error);
+    return null;
+  }
+};
+
+// Función para obtener un usuario por su xata_id
+export const getUsuarioByXataId = async (xataId: string) => {
+  try {
+    return await XataDb.Usuarios.read(xataId);
+  } catch (error) {
+    console.error('Error obteniendo usuario por xata_id:', error);
     return null;
   }
 };

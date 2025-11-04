@@ -564,7 +564,7 @@ const otrosUsuarios = await getOtrosUsuarios(userId);
               >
                 <option value="">Seleccionar firmante</option>
                 {otrosUsuarios.map((usuario) => (
-                  <option value={usuario.userid}>
+                  <option value={usuario.id}>
                     {`${usuario.first_name} ${usuario.last_name}`.trim()}
                   </option>
                 ))}
