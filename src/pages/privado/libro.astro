@@ -27,6 +27,7 @@ if (!userId) {
 
 // Obtener o crear el usuario en la base de datos
 let usuario;
+
 try {
   usuario = await getOrCreateUser(userId);
 } catch (error) {

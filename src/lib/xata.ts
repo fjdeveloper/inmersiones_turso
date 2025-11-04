@@ -9,9 +9,15 @@ export const XataDb = xata.db;
 
 // Tabla Libros
 export const getLibro = async (userId: string | undefined) => {
-  const userid = userId;
+  if (!userId) return [];
+
+  // Obtener el usuarioid (xata_id) del usuario
+  const usuarioid = await getUsuarioIdByUserId(userId);
+  if (!usuarioid) return [];
+
   return await XataDb.Libros.select([
     'userid',
+    'usuarioid',
     'titulo',
     'fecha',
     'numero',
@@ -39,7 +45,7 @@ export const getLibro = async (userId: string | undefined) => {
     'titulo_firma',
     'notas',
   ])
-    .filter({ userid })
+    .filter({ usuarioid })
     .sort('numero', 'desc')
     .getAll();
 };
@@ -74,16 +80,27 @@ export const insertInmersion = async (data: {
   titulo_firma?: string;
   notas?: string;
 }) => {
+  // Obtener el usuarioid (xata_id) del usuario
+  const usuarioid = await getUsuarioIdByUserId(data.userid);
+  if (!usuarioid) {
+    throw new Error('Usuario no encontrado');
+  }
+
   return await XataDb.Libros.create({
     ...data,
+    usuarioid, // Agregar el usuarioid al crear el registro
   });
 };
 
 // Función para obtener una inmersión específica por ID y usuario
 export const getInmersionById = async (inmersionId: string, userId: string) => {
+  // Obtener el usuarioid (xata_id) del usuario
+  const usuarioid = await getUsuarioIdByUserId(userId);
+  if (!usuarioid) return null;
+
   return await XataDb.Libros.filter({
     id: inmersionId,
-    userid: userId,
+    usuarioid: usuarioid,
   }).getFirst();
 };
 
@@ -93,9 +110,13 @@ export const verificarNumeroInmersionDuplicado = async (
   userId: string,
   excluirId?: string
 ) => {
+  // Obtener el usuarioid (xata_id) del usuario
+  const usuarioid = await getUsuarioIdByUserId(userId);
+  if (!usuarioid) return null;
+
   const filtros: any = {
     numero,
-    userid: userId,
+    usuarioid: usuarioid,
     $not: excluirId ? { xata_id: excluirId } : undefined,
   };
 
@@ -135,13 +156,27 @@ export const updateInmersion = async (
     notas?: string;
   }
 ) => {
-  return await XataDb.Libros.update(inmersionId, data);
+  // Obtener el usuarioid (xata_id) del usuario
+  const usuarioid = await getUsuarioIdByUserId(data.userid);
+  if (!usuarioid) {
+    throw new Error('Usuario no encontrado');
+  }
+
+  return await XataDb.Libros.update(inmersionId, {
+    ...data,
+    usuarioid, // Actualizar también el usuarioid
+  });
 };
 
 // Función para obtener una inmersión por número de inmersión y usuario
 export const getInmersionByNumero = async (numero: number, userId: string) => {
+  // Obtener el usuarioid (xata_id) del usuario
+  const usuarioid = await getUsuarioIdByUserId(userId);
+  if (!usuarioid) return null;
+
   const inmersion = await XataDb.Libros.select([
     'userid',
+    'usuarioid',
     'titulo',
     'fecha',
     'numero',
@@ -171,7 +206,7 @@ export const getInmersionByNumero = async (numero: number, userId: string) => {
   ])
     .filter({
       numero: numero,
-      userid: userId,
+      usuarioid: usuarioid,
     })
     .getFirst();
 
@@ -181,10 +216,16 @@ export const getInmersionByNumero = async (numero: number, userId: string) => {
 
 // Función para eliminar una inmersión
 export const deleteInmersion = async (inmersionId: string, userId: string) => {
+  // Obtener el usuarioid (xata_id) del usuario
+  const usuarioid = await getUsuarioIdByUserId(userId);
+  if (!usuarioid) {
+    throw new Error('Usuario no encontrado');
+  }
+
   // Primero verificar que la inmersión existe y pertenece al usuario
   const inmersion = await XataDb.Libros.filter({
     id: inmersionId,
-    userid: userId,
+    usuarioid: usuarioid,
   }).getFirst();
 
   if (!inmersion) {
@@ -200,17 +241,7 @@ export const deleteInmersion = async (inmersionId: string, userId: string) => {
 // Función para obtener o crear usuario desde datos de Clerk
 export const getOrCreateUser = async (userId: string) => {
   try {
-    // Verificar si el usuario ya existe en la tabla Usuarios
-    const usuarioExistente = await XataDb.Usuarios.filter({
-      userid: userId,
-    }).getFirst();
-
-    if (usuarioExistente) {
-      console.log('Usuario ya existe:', usuarioExistente);
-      return usuarioExistente;
-    }
-
-    // Si no existe, obtener datos de Clerk
+    // Primero obtener datos de Clerk para tener el email
     const response = await fetch(`https://api.clerk.com/v1/users/${userId}`, {
       headers: {
         Authorization: `Bearer ${import.meta.env.CLERK_SECRET_KEY}`,
@@ -226,7 +257,83 @@ export const getOrCreateUser = async (userId: string) => {
     const email = email_addresses?.[0]?.email_address || '';
     const phone = phone_numbers?.[0]?.phone_number || '';
 
-    // Crear nuevo usuario en la base de datos
+    if (!email) {
+      throw new Error('No se pudo obtener el email del usuario desde Clerk');
+    }
+
+    // Buscar usuario existente por email
+    const usuarioExistentePorEmail = await XataDb.Usuarios.filter({
+      email: email,
+    }).getFirst();
+
+    if (usuarioExistentePorEmail) {
+      console.log(
+        'Usuario encontrado por email:',
+        usuarioExistentePorEmail.email
+      );
+
+      // Si el userid es diferente, actualizarlo
+      if (usuarioExistentePorEmail.userid !== userId) {
+        console.log(
+          `Actualizando userid de ${usuarioExistentePorEmail.userid} a ${userId}`
+        );
+
+        const usuarioActualizado = await XataDb.Usuarios.update(
+          usuarioExistentePorEmail.id,
+          {
+            userid: userId,
+            first_name: first_name || usuarioExistentePorEmail.first_name,
+            last_name: last_name || usuarioExistentePorEmail.last_name,
+            phone: phone || usuarioExistentePorEmail.phone,
+          }
+        );
+
+        console.log('Usuario actualizado:', usuarioActualizado);
+        return usuarioActualizado;
+      }
+
+      // Si el userid ya es correcto, solo actualizar otros datos si han cambiado
+      const usuarioActualizado = await XataDb.Usuarios.update(
+        usuarioExistentePorEmail.id,
+        {
+          first_name: first_name || usuarioExistentePorEmail.first_name,
+          last_name: last_name || usuarioExistentePorEmail.last_name,
+          phone: phone || usuarioExistentePorEmail.phone,
+        }
+      );
+
+      console.log(
+        'Usuario actualizado (sin cambio de userid):',
+        usuarioActualizado
+      );
+      return usuarioActualizado;
+    }
+
+    // Si no existe por email, verificar si existe por userid (por compatibilidad)
+    const usuarioExistentePorUserId = await XataDb.Usuarios.filter({
+      userid: userId,
+    }).getFirst();
+
+    if (usuarioExistentePorUserId) {
+      // Actualizar el email y otros datos
+      const usuarioActualizado = await XataDb.Usuarios.update(
+        usuarioExistentePorUserId.id,
+        {
+          email: email,
+          first_name: first_name || usuarioExistentePorUserId.first_name,
+          last_name: last_name || usuarioExistentePorUserId.last_name,
+          phone: phone || usuarioExistentePorUserId.phone,
+        }
+      );
+
+      console.log(
+        'Usuario encontrado por userid, email actualizado:',
+        usuarioActualizado
+      );
+      return usuarioActualizado;
+    }
+
+    // Si no existe ni por email ni por userid, crear nuevo usuario
     const nuevoUsuario = await XataDb.Usuarios.create({
       userid: userId,
       first_name: first_name || '',
@@ -334,6 +441,18 @@ export const getUserFullName = async (userId: string): Promise<string> => {
 // Función para exportar inmersiones del usuario a CSV
 export const exportInmersionesToCSV = async (userId: string) => {
   try {
+    // Obtener el usuarioid (xata_id) del usuario
+    const usuarioid = await getUsuarioIdByUserId(userId);
+    if (!usuarioid) {
+      return {
+        success: false,
+        error: 'Usuario no encontrado',
+        data: null,
+        filename: null,
+        count: 0,
+      };
+    }
+
     // Obtener todas las inmersiones del usuario
     const inmersiones = await XataDb.Libros.select([
       'numero',
@@ -363,7 +482,7 @@ export const exportInmersionesToCSV = async (userId: string) => {
       'titulo_firma',
       'notas',
     ])
-      .filter({ userid: userId })
+      .filter({ usuarioid: usuarioid })
       .sort('numero', 'asc')
       .getAll();
 
@@ -509,7 +628,13 @@ export const exportInmersionesToCSV = async (userId: string) => {
 // Función para obtener el conteo de inmersiones por usuario
 export const getInmersionesCountByUser = async (userId: string) => {
   try {
-    const inmersiones = await XataDb.Libros.filter({ userid: userId }).getAll();
+    // Obtener el usuarioid (xata_id) del usuario
+    const usuarioid = await getUsuarioIdByUserId(userId);
+    if (!usuarioid) return 0;
+
+    const inmersiones = await XataDb.Libros.filter({
+      usuarioid: usuarioid,
+    }).getAll();
     return inmersiones.length;
   } catch (error) {
     console.error('Error obteniendo conteo de inmersiones:', error);
@@ -520,8 +645,13 @@ export const getInmersionesCountByUser = async (userId: string) => {
 // Función para obtener todas las inmersiones de un usuario (para admin)
 export const getInmersionesByUserId = async (userId: string) => {
   try {
+    // Obtener el usuarioid (xata_id) del usuario
+    const usuarioid = await getUsuarioIdByUserId(userId);
+    if (!usuarioid) return [];
+
     return await XataDb.Libros.select([
       'userid',
+      'usuarioid',
       'titulo',
       'fecha',
       'numero',
@@ -549,7 +679,7 @@ export const getInmersionesByUserId = async (userId: string) => {
       'titulo_firma',
       'notas',
     ])
-      .filter({ userid: userId })
+      .filter({ usuarioid: usuarioid })
       .sort('numero', 'desc')
       .getAll();
   } catch (error) {
@@ -564,6 +694,19 @@ export const getUsuarioById = async (userId: string) => {
     return await XataDb.Usuarios.filter({ userid: userId }).getFirst();
   } catch (error) {
     console.error('Error obteniendo usuario:', error);
+    return null;
+  }
+};
+
+// Función auxiliar para obtener el usuarioid (xata_id) de un usuario por su userid
+export const getUsuarioIdByUserId = async (
+  userId: string
+): Promise<string | null> => {
+  try {
+    const usuario = await XataDb.Usuarios.filter({ userid: userId }).getFirst();
+    return usuario?.id || null;
+  } catch (error) {
+    console.error('Error obteniendo usuarioid:', error);
     return null;
   }
 };
