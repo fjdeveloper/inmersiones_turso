@@ -1,6 +1,6 @@
 // API endpoint para manejar usuarios
 
-import { server as actions } from '@actions/index';
+import { actions } from 'astro:actions';
 import type { APIRoute } from 'astro';
 import { z } from 'astro:content';
 
@@ -19,7 +19,8 @@ const updateUserSchema = z
     }
   );
 
-export const PUT: APIRoute = async ({ request }) => {
+export const PUT: APIRoute = async (context) => {
+  const { request } = context;
   if (request.headers.get('Content-Type') === 'application/json') {
     const body = await request.json();
 
@@ -50,10 +51,13 @@ export const PUT: APIRoute = async ({ request }) => {
       if (last_name !== undefined) updateData.last_name = last_name;
 
       // Actualizar el usuario con los datos proporcionados
-      const usuarioActualizadoResult = await actions.updateUserInfo({
-        userId: userid,
-        ...updateData,
-      });
+      const usuarioActualizadoResult = await context.callAction(
+        actions.updateUserInfo,
+        {
+          userId: userid,
+          ...updateData,
+        }
+      );
       const usuarioActualizado = usuarioActualizadoResult.data;
 
       // Verificar que el usuario fue actualizado correctamente

@@ -1,7 +1,8 @@
 import type { APIRoute } from 'astro';
-import { server as actions } from '@actions/index';
+import { actions } from 'astro:actions';
 
-export const GET: APIRoute = async ({ request, locals }) => {
+export const GET: APIRoute = async (context) => {
+  const { request, locals } = context;
   try {
     // Verificar autenticación
     const user = locals.auth();
@@ -17,11 +18,16 @@ export const GET: APIRoute = async ({ request, locals }) => {
     }
 
     // Obtener o crear el usuario para tener información completa
-    const usuarioResult = await actions.getOrCreateUser({ userId });
+    const usuarioResult = await context.callAction(actions.getOrCreateUser, {
+      userId,
+    });
     const usuario = usuarioResult.data as any;
 
     // Exportar inmersiones a CSV
-    const resultAction = await actions.exportInmersionesToCSV({ userId });
+    const resultAction = await context.callAction(
+      actions.exportInmersionesToCSV,
+      { userId }
+    );
     const result = resultAction.data;
 
     console.log('Resultado de exportación:', result);

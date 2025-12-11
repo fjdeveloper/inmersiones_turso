@@ -10,7 +10,7 @@ if (!userId) {
 }
 
 // Obtener los datos del usuario logueado
-const usuarioResult = await actions.getOrCreateUser({ userId });
+const usuarioResult = await Astro.callAction(actions.getOrCreateUser, { userId });
 const usuario = usuarioResult.data;
 
 if (!usuario) {

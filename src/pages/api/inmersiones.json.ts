@@ -1,6 +1,6 @@
 // post api endpoint to handle inmersiones with Astro DB
 
-import { server as actions } from '@actions/index';
+import { actions } from 'astro:actions';
 import type { APIRoute } from 'astro';
 import { z } from 'astro:content';
 
@@ -47,7 +47,8 @@ const createRegistroSchema = () => {
   });
 };
 
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = async (context) => {
+  const { request } = context;
   if (request.headers.get('Content-Type') === 'application/json') {
     const body = await request.json();
 
@@ -77,10 +78,14 @@ export const POST: APIRoute = async ({ request }) => {
 
     try {
       // Verificar si ya existe una inmersión con el mismo número para este usuario
-      const numeroExiste = await actions.verificarNumeroInmersionDuplicado({
-        numero: parsedData.data.numero,
-        userId: parsedData.data.userid,
-      });
+      const numeroExisteResult = await context.callAction(
+        actions.verificarNumeroInmersionDuplicado,
+        {
+          numero: parsedData.data.numero,
+          userId: parsedData.data.userid,
+        }
+      );
+      const numeroExiste = numeroExisteResult.data;
 
       if (numeroExiste) {
         return new Response(
@@ -94,9 +99,10 @@ export const POST: APIRoute = async ({ request }) => {
         );
       }
 
-      const libro = await actions.insertInmersion({
+      const libroResult = await context.callAction(actions.insertInmersion, {
         ...parsedData.data,
       });
+      const libro = libroResult.data;
 
       console.log('Inmersión insertada:', libro);
 
@@ -125,7 +131,8 @@ export const POST: APIRoute = async ({ request }) => {
   return new Response(null, { status: 400 });
 };
 
-export const PUT: APIRoute = async ({ request }) => {
+export const PUT: APIRoute = async (context) => {
+  const { request } = context;
   if (request.headers.get('Content-Type') === 'application/json') {
     const body = await request.json();
 
@@ -170,10 +177,13 @@ export const PUT: APIRoute = async ({ request }) => {
 
     try {
       // Verificar que la inmersión existe y pertenece al usuario
-      const inmersionExistenteResult = await actions.getInmersionById({
-        id: inmersion_id,
-        userId: parsedData.data.userid,
-      });
+      const inmersionExistenteResult = await context.callAction(
+        actions.getInmersionById,
+        {
+          id: inmersion_id,
+          userId: parsedData.data.userid,
+        }
+      );
       const inmersionExistente = inmersionExistenteResult.data;
 
       if (!inmersionExistente) {
@@ -190,12 +200,15 @@ export const PUT: APIRoute = async ({ request }) => {
 
       // Verificar si el número de inmersión cambió y ya existe otro con ese número
       if (parsedData.data.numero !== inmersionExistente.numero) {
-        const inmersionConMismoNumero =
-          await actions.verificarNumeroInmersionDuplicado({
+        const inmersionConMismoNumeroResult = await context.callAction(
+          actions.verificarNumeroInmersionDuplicado,
+          {
             numero: parsedData.data.numero,
             userId: parsedData.data.userid,
             excluirId: inmersion_id,
-          });
+          }
+        );
+        const inmersionConMismoNumero = inmersionConMismoNumeroResult.data;
 
         if (inmersionConMismoNumero) {
           return new Response(
@@ -210,10 +223,14 @@ export const PUT: APIRoute = async ({ request }) => {
       }
 
       // Actualizar la inmersión
-      const inmersionActualizada = await actions.updateInmersion({
-        id: inmersion_id,
-        ...parsedData.data,
-      });
+      const inmersionActualizadaResult = await context.callAction(
+        actions.updateInmersion,
+        {
+          id: inmersion_id,
+          ...parsedData.data,
+        }
+      );
+      const inmersionActualizada = inmersionActualizadaResult.data;
 
       console.log('Inmersión actualizada:', inmersionActualizada);
 
@@ -243,7 +260,8 @@ export const PUT: APIRoute = async ({ request }) => {
   return new Response(null, { status: 400 });
 };
 
-export const DELETE: APIRoute = async ({ request, url }) => {
+export const DELETE: APIRoute = async (context) => {
+  const { request, url } = context;
   try {
     const inmersionId = url.searchParams.get('id');
     const userId = url.searchParams.get('userId');
@@ -258,7 +276,7 @@ export const DELETE: APIRoute = async ({ request, url }) => {
       );
     }
 
-    await actions.deleteInmersion({
+    await context.callAction(actions.deleteInmersion, {
       id: parseInt(inmersionId),
       userId,
     });
