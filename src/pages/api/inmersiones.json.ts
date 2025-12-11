@@ -1,12 +1,6 @@
-// post api endpoint to handle inmersiones with xata
+// post api endpoint to handle inmersiones with Astro DB
 
-import {
-  insertInmersion,
-  getInmersionById,
-  verificarNumeroInmersionDuplicado,
-  updateInmersion,
-  deleteInmersion,
-} from '@lib/xata';
+import { server as actions } from '@actions/index';
 import type { APIRoute } from 'astro';
 import { z } from 'astro:content';
 
@@ -83,10 +77,10 @@ export const POST: APIRoute = async ({ request }) => {
 
     try {
       // Verificar si ya existe una inmersión con el mismo número para este usuario
-      const numeroExiste = await verificarNumeroInmersionDuplicado(
-        parsedData.data.numero,
-        parsedData.data.userid
-      );
+      const numeroExiste = await actions.verificarNumeroInmersionDuplicado({
+        numero: parsedData.data.numero,
+        userId: parsedData.data.userid,
+      });
 
       if (numeroExiste) {
         return new Response(
@@ -100,7 +94,9 @@ export const POST: APIRoute = async ({ request }) => {
         );
       }
 
-      const libro = await insertInmersion({ ...parsedData.data });
+      const libro = await actions.insertInmersion({
+        ...parsedData.data,
+      });
 
       console.log('Inmersión insertada:', libro);
 
@@ -174,10 +170,11 @@ export const PUT: APIRoute = async ({ request }) => {
 
     try {
       // Verificar que la inmersión existe y pertenece al usuario
-      const inmersionExistente = await getInmersionById(
-        inmersion_id,
-        parsedData.data.userid
-      );
+      const inmersionExistenteResult = await actions.getInmersionById({
+        id: inmersion_id,
+        userId: parsedData.data.userid,
+      });
+      const inmersionExistente = inmersionExistenteResult.data;
 
       if (!inmersionExistente) {
         return new Response(
@@ -193,11 +190,12 @@ export const PUT: APIRoute = async ({ request }) => {
 
       // Verificar si el número de inmersión cambió y ya existe otro con ese número
       if (parsedData.data.numero !== inmersionExistente.numero) {
-        const inmersionConMismoNumero = await verificarNumeroInmersionDuplicado(
-          parsedData.data.numero,
-          parsedData.data.userid,
-          inmersion_id
-        );
+        const inmersionConMismoNumero =
+          await actions.verificarNumeroInmersionDuplicado({
+            numero: parsedData.data.numero,
+            userId: parsedData.data.userid,
+            excluirId: inmersion_id,
+          });
 
         if (inmersionConMismoNumero) {
           return new Response(
@@ -212,10 +210,10 @@ export const PUT: APIRoute = async ({ request }) => {
       }
 
       // Actualizar la inmersión
-      const inmersionActualizada = await updateInmersion(
-        inmersion_id,
-        parsedData.data
-      );
+      const inmersionActualizada = await actions.updateInmersion({
+        id: inmersion_id,
+        ...parsedData.data,
+      });
 
       console.log('Inmersión actualizada:', inmersionActualizada);
 
@@ -260,7 +258,10 @@ export const DELETE: APIRoute = async ({ request, url }) => {
       );
     }
 
-    await deleteInmersion(inmersionId, userId);
+    await actions.deleteInmersion({
+      id: parseInt(inmersionId),
+      userId,
+    });
 
     return new Response(JSON.stringify({ success: true }), {
       status: 200,

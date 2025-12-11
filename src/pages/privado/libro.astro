@@ -1,7 +1,7 @@
 ---
-import Privado from "@/layouts/Privado.astro"
-import InmersionModal from "@/components/InmersionModal.astro"
-import { getLibro, getOrCreateUser, getUsuarioById, getUsuarioByXataId } from "@lib/xata.ts"
+import Privado from "@layouts/Privado.astro"
+import InmersionModal from "@components/InmersionModal.astro"
+import { server as actions } from "@actions/index"
 
 const user = Astro.locals.auth()
 const userId = user?.userId
@@ -29,26 +29,29 @@ if (!userId) {
 let usuario;
 
 try {
-  usuario = await getOrCreateUser(userId);
+  const result = await actions.getOrCreateUser({ userId });
+  usuario = result.data;
 } catch (error) {
   console.error('Error al procesar usuario:', error);
   // Si hay error, crear un usuario básico para evitar fallos
   usuario = { first_name: '', last_name: '', email: '', phone: '' };
 }
 
-const libro = await getLibro(userId)
+const libroResult = await actions.getLibro({ userId });
+const libro = libroResult.data || [];
 
 // Crear un mapa de usuarios para obtener nombres de firmantes
-// quien_firma ahora contiene el xata_id del usuario
+// quien_firma ahora contiene el userid directamente
 const usuariosFirmantes = new Map();
 for (const inmersion of libro) {
   if (inmersion.quien_firma && !usuariosFirmantes.has(inmersion.quien_firma)) {
-    // Como quien_firma contiene el xata_id, usamos getUsuarioByXataId
-    const firmante = await getUsuarioByXataId(inmersion.quien_firma);
+    // Obtener el usuario por userid
+    const firmanteResult = await actions.getUsuarioByUserId({ userId: String(inmersion.quien_firma) });
+    const firmante = firmanteResult.data;
     if (firmante) {
-      const nombreCompleto = firmante.first_name || firmante.last_name
-        ? `${firmante.first_name || ''} ${firmante.last_name || ''}`.trim()
-        : `Usuario ${firmante.userid}`;
+      const nombreCompleto = (firmante as any).first_name || (firmante as any).last_name
+        ? `${(firmante as any).first_name || ''} ${(firmante as any).last_name || ''}`.trim()
+        : (firmante as any).userid;
       usuariosFirmantes.set(inmersion.quien_firma, nombreCompleto);
     }
   }
@@ -138,7 +141,7 @@ for (const inmersion of libro) {
               <div>
                 <p class="text-gray-400 text-sm">Fecha</p>
                 <p class="text-white font-medium">
-                  {item.fecha ? new Date(item.fecha).toLocaleDateString('es-ES', {
+                  {item.fecha ? new Date(String(item.fecha)).toLocaleDateString('es-ES', {
                     year: 'numeric',
                     month: 'long',
                     day: 'numeric'

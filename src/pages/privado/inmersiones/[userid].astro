@@ -1,7 +1,7 @@
 ---
 import Privado from '@/layouts/Privado.astro';
 import InmersionModal from '@/components/InmersionModal.astro';
-import { getInmersionesByUserId, getUsuarioById, getUsuarioByXataId } from '@/lib/xata';
+import { server as actions } from '@actions/index';
 
 const user = Astro.locals.auth();
 const userId = user?.userId;
@@ -33,16 +33,17 @@ if (!targetUserId) {
 }
 
 // Obtener datos del usuario e inmersiones
-const targetUser = await getUsuarioById(targetUserId);
-const inmersiones = await getInmersionesByUserId(targetUserId);
+const targetUserResult = await actions.getUsuarioByUserId({ userId: targetUserId });
+const targetUser = targetUserResult.data;
+const inmersionesResult = await actions.getInmersionesByUserId({ userId: targetUserId });
+const inmersiones = inmersionesResult.data || [];
 
 // Crear un mapa de usuarios para obtener nombres de firmantes
-// quien_firma ahora contiene el xata_id del usuario
 const usuariosFirmantes = new Map();
 for (const inmersion of inmersiones) {
   if (inmersion.quien_firma && !usuariosFirmantes.has(inmersion.quien_firma)) {
-    // Como quien_firma contiene el xata_id, usamos getUsuarioByXataId
-    const firmante = await getUsuarioByXataId(inmersion.quien_firma);
+    const firmanteResult = await actions.getUsuarioByUserId({ userId: String(inmersion.quien_firma) });
+    const firmante = firmanteResult.data;
     if (firmante) {
       const nombreCompleto = firmante.first_name || firmante.last_name
         ? `${firmante.first_name || ''} ${firmante.last_name || ''}`.trim()
@@ -152,7 +153,7 @@ if (!targetUser) {
                   <td class="px-6 py-4">
                     <span class="text-gray-300">
                       {inmersion.fecha
-                        ? new Date(inmersion.fecha).toLocaleDateString('es-ES')
+                        ? new Date(String(inmersion.fecha)).toLocaleDateString('es-ES')
                         : 'No especificada'
                       }
                     </span>
@@ -216,10 +217,8 @@ if (!targetUser) {
           </div>
           <div class="text-center">
             <p class="text-2xl font-bold text-yellow-400">
-              {inmersiones.length > 0
-                ? inmersiones[0].fecha
-                  ? new Date(inmersiones[0].fecha).toLocaleDateString('es-ES')
-                  : 'N/A'
+              {inmersiones.length > 0 && inmersiones[0].fecha
+                ? new Date(String(inmersiones[0].fecha)).toLocaleDateString('es-ES')
                 : 'N/A'
               }
             </p>

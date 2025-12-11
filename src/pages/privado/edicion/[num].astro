@@ -1,6 +1,6 @@
 ---
 import Privado from '@layouts/Privado.astro';
-import { getInmersionByNumero, getOtrosUsuarios } from '@lib/xata';
+import { server as actions } from '@actions/index';
 
 const user = Astro.locals.auth()
 const userId = user?.userId
@@ -24,14 +24,16 @@ if (isNaN(numeroInmersion)) {
 }
 
 // Obtener los datos de la inmersión por número de inmersión y usuario
-const inmersion = await getInmersionByNumero(numeroInmersion, userId);
+const inmersionResult = await actions.getInmersionByNumero({ numero: numeroInmersion, userId });
+const inmersion = inmersionResult.data;
 
 if (!inmersion) {
   throw new Error('Inmersión no encontrada o no tienes permisos para editarla');
 }
 
 // Obtener otros usuarios para el combo de quien firma
-const otrosUsuarios = await getOtrosUsuarios(userId);
+const otrosUsuariosResult = await actions.getOtrosUsuarios({ userId });
+const otrosUsuarios = otrosUsuariosResult.data || [];
 ---
 
 <Privado>
@@ -64,7 +66,7 @@ const otrosUsuarios = await getOtrosUsuarios(userId);
     <div class="bg-gray-800 border border-gray-600 rounded-xl p-8 shadow-xl">
       <form id="libro-editar" class="space-y-6">
         <input type="hidden" name="userid" value={userId} />
-        <input type="hidden" name="inmersion_id" value={inmersion.id} />
+        <input type="hidden" name="inmersion_id" value={String(inmersion.id)} />
 
         <!-- Número de inmersión y Fecha -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -79,7 +81,7 @@ const otrosUsuarios = await getOtrosUsuarios(userId);
               name="numero"
               min="1"
               required
-              value={inmersion.numero}
+              value={String(inmersion.numero)}
               class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
             >
           </div>
@@ -94,7 +96,7 @@ const otrosUsuarios = await getOtrosUsuarios(userId);
               id="fecha"
               name="fecha"
               required
-              value={inmersion.fecha ? new Date(inmersion.fecha).toISOString().split('T')[0] : ''}
+              value={inmersion.fecha ? new Date(String(inmersion.fecha)).toISOString().split('T')[0] : ''}
               class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
             >
           </div>
@@ -111,7 +113,7 @@ const otrosUsuarios = await getOtrosUsuarios(userId);
             id="titulo"
             name="titulo"
             required
-            value={inmersion.titulo}
+            value={String(inmersion.titulo)}
             placeholder="Ej: Inmersión en los arrecifes de coral"
             class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
           >
@@ -137,7 +139,7 @@ const otrosUsuarios = await getOtrosUsuarios(userId);
                 type="text"
                 id="lugar"
                 name="lugar"
-                value={inmersion.lugar || ''}
+                value={inmersion.lugar ? String(inmersion.lugar) : ''}
                 placeholder="Ej: Muelle de Sardina"
                 class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
               >
@@ -152,7 +154,7 @@ const otrosUsuarios = await getOtrosUsuarios(userId);
                 type="text"
                 id="municipio"
                 name="municipio"
-                value={inmersion.municipio || ''}
+                value={inmersion.municipio ? String(inmersion.municipio) : ''}
                 placeholder="Ej: Gáldar"
                 class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
               >
@@ -170,7 +172,7 @@ const otrosUsuarios = await getOtrosUsuarios(userId);
                 type="text"
                 id="provincia"
                 name="provincia"
-                value={inmersion.provincia || 'Las Palmas'}
+                value={inmersion.provincia ? String(inmersion.provincia) : 'Las Palmas'}
                 placeholder="Ej: Las Palmas"
                 class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
               >
@@ -185,7 +187,7 @@ const otrosUsuarios = await getOtrosUsuarios(userId);
                 type="text"
                 id="pais"
                 name="pais"
-                value={inmersion.pais || 'España'}
+                value={inmersion.pais ? String(inmersion.pais) : 'España'}
                 placeholder="Ej: España"
                 class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
               >
@@ -202,7 +204,7 @@ const otrosUsuarios = await getOtrosUsuarios(userId);
               type="text"
               id="companeros"
               name="companeros"
-              value={inmersion.companeros || ''}
+              value={inmersion.companeros ? String(inmersion.companeros) : ''}
               placeholder="Ej: Ana García, Carlos López"
               class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
             >
@@ -325,7 +327,7 @@ const otrosUsuarios = await getOtrosUsuarios(userId);
                 min="0"
                 max="50"
                 step="0.1"
-                value={inmersion.temperatura || ''}
+                value={inmersion.temperatura ? String(inmersion.temperatura) : ''}
                 placeholder="22.0"
                 class="w-full px-4 py-3 pr-12 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
               >
@@ -347,7 +349,7 @@ const otrosUsuarios = await getOtrosUsuarios(userId);
                   name="profundidad"
                   min="0"
                   step="0.1"
-                  value={inmersion.profundidad || ''}
+                  value={inmersion.profundidad ? String(inmersion.profundidad) : ''}
                   placeholder="0.0"
                   class="w-full px-4 py-3 pr-12 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
                 >
@@ -367,7 +369,7 @@ const otrosUsuarios = await getOtrosUsuarios(userId);
                   name="duracion"
                   min="0"
                   step="1"
-                  value={inmersion.duracion || ''}
+                  value={inmersion.duracion ? String(inmersion.duracion) : ''}
                   placeholder="45"
                   class="w-full px-4 py-3 pr-12 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
                 >
@@ -388,7 +390,7 @@ const otrosUsuarios = await getOtrosUsuarios(userId);
                 id="hora_inicio"
                 name="hora_inicio"
                 required
-                value={inmersion.hora_inicio || ''}
+                value={inmersion.hora_inicio ? String(inmersion.hora_inicio) : ''}
                 class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
               >
             </div>
@@ -432,7 +434,7 @@ const otrosUsuarios = await getOtrosUsuarios(userId);
                   name="primera_parada_metros"
                   min="0"
                   step="0.1"
-                  value={inmersion.primera_parada_metros || ''}
+                  value={inmersion.primera_parada_metros ? String(inmersion.primera_parada_metros) : ''}
                   placeholder="0.0"
                   class="w-full px-4 py-3 pr-12 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
                 >
@@ -452,7 +454,7 @@ const otrosUsuarios = await getOtrosUsuarios(userId);
                   name="primera_parada_minutos"
                   min="0"
                   step="1"
-                  value={inmersion.primera_parada_minutos || ''}
+                  value={inmersion.primera_parada_minutos ? String(inmersion.primera_parada_minutos) : ''}
                   placeholder="0"
                   class="w-full px-4 py-3 pr-12 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
                 >
@@ -484,7 +486,7 @@ const otrosUsuarios = await getOtrosUsuarios(userId);
                   name="segunda_parada_metros"
                   min="0"
                   step="0.1"
-                  value={inmersion.segunda_parada_metros || ''}
+                  value={inmersion.segunda_parada_metros ? String(inmersion.segunda_parada_metros) : ''}
                   placeholder="0.0"
                   class="w-full px-4 py-3 pr-12 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
                 >
@@ -504,7 +506,7 @@ const otrosUsuarios = await getOtrosUsuarios(userId);
                   name="segunda_parada_minutos"
                   min="0"
                   step="1"
-                  value={inmersion.segunda_parada_minutos || ''}
+                  value={inmersion.segunda_parada_minutos ? String(inmersion.segunda_parada_minutos) : ''}
                   placeholder="0"
                   class="w-full px-4 py-3 pr-12 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
                 >
@@ -536,7 +538,7 @@ const otrosUsuarios = await getOtrosUsuarios(userId);
                   name="tercera_parada_metros"
                   min="0"
                   step="0.1"
-                  value={inmersion.tercera_parada_metros || ''}
+                  value={inmersion.tercera_parada_metros ? String(inmersion.tercera_parada_metros) : ''}
                   placeholder="0.0"
                   class="w-full px-4 py-3 pr-12 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
                 >
@@ -556,7 +558,7 @@ const otrosUsuarios = await getOtrosUsuarios(userId);
                   name="tercera_parada_minutos"
                   min="0"
                   step="1"
-                  value={inmersion.tercera_parada_minutos || ''}
+                  value={inmersion.tercera_parada_minutos ? String(inmersion.tercera_parada_minutos) : ''}
                   placeholder="0"
                   class="w-full px-4 py-3 pr-12 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
                 >
@@ -601,7 +603,7 @@ const otrosUsuarios = await getOtrosUsuarios(userId);
                 <option value="">Seleccionar firmante</option>
                 {otrosUsuarios.map((usuario) => (
                   <option
-                    value={usuario.id}
+                    value={String(usuario.id)}
                     selected={inmersion.quien_firma === usuario.id}
                   >
                     {`${usuario.first_name} ${usuario.last_name}`.trim()}

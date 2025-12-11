@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { exportInmersionesToCSV, getOrCreateUser } from '@lib/xata.ts';
+import { server as actions } from '@actions/index';
 
 export const GET: APIRoute = async ({ request, locals }) => {
   try {
@@ -17,17 +17,19 @@ export const GET: APIRoute = async ({ request, locals }) => {
     }
 
     // Obtener o crear el usuario para tener información completa
-    const usuario = await getOrCreateUser(userId);
+    const usuarioResult = await actions.getOrCreateUser({ userId });
+    const usuario = usuarioResult.data as any;
 
     // Exportar inmersiones a CSV
-    const result = await exportInmersionesToCSV(userId);
+    const resultAction = await actions.exportInmersionesToCSV({ userId });
+    const result = resultAction.data;
 
     console.log('Resultado de exportación:', result);
 
-    if (!result.success) {
+    if (!result || !result.success) {
       return new Response(
         JSON.stringify({
-          error: result.error || 'Error al generar CSV',
+          error: 'Error al generar CSV',
         }),
         {
           status: 500,

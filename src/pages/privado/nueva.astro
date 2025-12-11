@@ -1,6 +1,6 @@
 ---
 import Privado from '@layouts/Privado.astro';
-import { getOtrosUsuarios } from '@lib/xata';
+import { server as actions } from '@actions/index';
 
 const user = Astro.locals.auth()
 const userId = user?.userId
@@ -10,7 +10,8 @@ if (!userId) {
   throw new Error('No tienes permisos para acceder a esta página');
 }
 
-const otrosUsuarios = await getOtrosUsuarios(userId);
+const otrosUsuariosResult = await actions.getOtrosUsuarios({ userId });
+const otrosUsuarios = otrosUsuariosResult.data || [];
 ---
 
 <Privado>
@@ -564,7 +565,7 @@ const otrosUsuarios = await getOtrosUsuarios(userId);
               >
                 <option value="">Seleccionar firmante</option>
                 {otrosUsuarios.map((usuario) => (
-                  <option value={usuario.id}>
+                  <option value={String(usuario.id)}>
                     {`${usuario.first_name} ${usuario.last_name}`.trim()}
                   </option>
                 ))}

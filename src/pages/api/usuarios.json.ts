@@ -1,6 +1,6 @@
 // API endpoint para manejar usuarios
 
-import { updateUserName } from '@lib/xata';
+import { server as actions } from '@actions/index';
 import type { APIRoute } from 'astro';
 import { z } from 'astro:content';
 
@@ -44,12 +44,17 @@ export const PUT: APIRoute = async ({ request }) => {
     try {
       const { userid, first_name, last_name } = parsedData.data;
 
+      // Preparar datos para actualizar
+      const updateData: { first_name?: string; last_name?: string } = {};
+      if (first_name !== undefined) updateData.first_name = first_name;
+      if (last_name !== undefined) updateData.last_name = last_name;
+
       // Actualizar el usuario con los datos proporcionados
-      const usuarioActualizado = await updateUserName(
-        userid,
-        first_name,
-        last_name
-      );
+      const usuarioActualizadoResult = await actions.updateUserInfo({
+        userId: userid,
+        ...updateData,
+      });
+      const usuarioActualizado = usuarioActualizadoResult.data;
 
       // Verificar que el usuario fue actualizado correctamente
       if (!usuarioActualizado) {

@@ -1,6 +1,6 @@
 ---
 import Privado from '@layouts/Privado.astro';
-import { getOrCreateUser } from '@lib/xata';
+import { server as actions } from '@actions/index';
 
 const user = Astro.locals.auth()
 const userId = user?.userId
@@ -10,7 +10,8 @@ if (!userId) {
 }
 
 // Obtener los datos del usuario logueado
-const usuario = await getOrCreateUser(userId);
+const usuarioResult = await actions.getOrCreateUser({ userId });
+const usuario = usuarioResult.data;
 
 if (!usuario) {
   throw new Error('No se pudo obtener la información del usuario');
@@ -81,7 +82,7 @@ if (!usuario) {
             type="text"
             id="first_name"
             name="first_name"
-            value={usuario.first_name || ''}
+            value={usuario.first_name ? String(usuario.first_name) : ''}
             placeholder="Ingresa tu nombre"
             class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
           >
@@ -97,7 +98,7 @@ if (!usuario) {
             type="text"
             id="last_name"
             name="last_name"
-            value={usuario.last_name || ''}
+            value={usuario.last_name ? String(usuario.last_name) : ''}
             placeholder="Ingresa tu apellido"
             class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
           >
