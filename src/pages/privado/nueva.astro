@@ -1,6 +1,6 @@
 ---
 import Privado from '@layouts/Privado.astro';
-import { server as actions } from '@actions/index';
+import { actions } from 'astro:actions';
 
 const user = Astro.locals.auth()
 const userId = user?.userId
@@ -10,7 +10,7 @@ if (!userId) {
   throw new Error('No tienes permisos para acceder a esta página');
 }
 
-const otrosUsuariosResult = await actions.getOtrosUsuarios({ userId });
+const otrosUsuariosResult = await Astro.callAction(actions.getOtrosUsuarios, { userId });
 const otrosUsuarios = otrosUsuariosResult.data || [];
 ---
 

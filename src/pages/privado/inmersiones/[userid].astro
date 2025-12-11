@@ -1,7 +1,7 @@
 ---
 import Privado from '@/layouts/Privado.astro';
 import InmersionModal from '@/components/InmersionModal.astro';
-import { server as actions } from '@actions/index';
+import { actions } from 'astro:actions';
 
 const user = Astro.locals.auth();
 const userId = user?.userId;
@@ -33,16 +33,16 @@ if (!targetUserId) {
 }
 
 // Obtener datos del usuario e inmersiones
-const targetUserResult = await actions.getUsuarioByUserId({ userId: targetUserId });
+const targetUserResult = await Astro.callAction(actions.getUsuarioByUserId, { userId: targetUserId });
 const targetUser = targetUserResult.data;
-const inmersionesResult = await actions.getInmersionesByUserId({ userId: targetUserId });
+const inmersionesResult = await Astro.callAction(actions.getInmersionesByUserId, { userId: targetUserId });
 const inmersiones = inmersionesResult.data || [];
 
 // Crear un mapa de usuarios para obtener nombres de firmantes
 const usuariosFirmantes = new Map();
 for (const inmersion of inmersiones) {
   if (inmersion.quien_firma && !usuariosFirmantes.has(inmersion.quien_firma)) {
-    const firmanteResult = await actions.getUsuarioByUserId({ userId: String(inmersion.quien_firma) });
+    const firmanteResult = await Astro.callAction(actions.getUsuarioByUserId, { userId: String(inmersion.quien_firma) });
     const firmante = firmanteResult.data;
     if (firmante) {
       const nombreCompleto = firmante.first_name || firmante.last_name

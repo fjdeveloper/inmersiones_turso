@@ -1,6 +1,6 @@
 ---
 import Privado from '@layouts/Privado.astro';
-import { server as actions } from '@actions/index';
+import { actions } from 'astro:actions';
 
 const user = Astro.locals.auth()
 const userId = user?.userId
@@ -24,7 +24,7 @@ if (isNaN(numeroInmersion)) {
 }
 
 // Obtener los datos de la inmersión por número de inmersión y usuario
-const inmersionResult = await actions.getInmersionByNumero({ numero: numeroInmersion, userId });
+const inmersionResult = await Astro.callAction(actions.getInmersionByNumero, { numero: numeroInmersion, userId });
 const inmersion = inmersionResult.data;
 
 if (!inmersion) {
@@ -32,7 +32,7 @@ if (!inmersion) {
 }
 
 // Obtener otros usuarios para el combo de quien firma
-const otrosUsuariosResult = await actions.getOtrosUsuarios({ userId });
+const otrosUsuariosResult = await Astro.callAction(actions.getOtrosUsuarios, { userId });
 const otrosUsuarios = otrosUsuariosResult.data || [];
 ---
 

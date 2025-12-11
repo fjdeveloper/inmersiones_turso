@@ -1,7 +1,7 @@
 ---
 import Privado from "@layouts/Privado.astro"
 import InmersionModal from "@components/InmersionModal.astro"
-import { server as actions } from "@actions/index"
+import { actions } from 'astro:actions';
 
 const user = Astro.locals.auth()
 const userId = user?.userId
@@ -29,7 +29,7 @@ if (!userId) {
 let usuario;
 
 try {
-  const result = await actions.getOrCreateUser({ userId });
+  const result = await Astro.callAction(actions.getOrCreateUser, { userId });
   usuario = result.data;
 } catch (error) {
   console.error('Error al procesar usuario:', error);
@@ -37,7 +37,7 @@ try {
   usuario = { first_name: '', last_name: '', email: '', phone: '' };
 }
 
-const libroResult = await actions.getLibro({ userId });
+const libroResult = await Astro.callAction(actions.getLibro, { userId });
 const libro = libroResult.data || [];
 
 // Crear un mapa de usuarios para obtener nombres de firmantes
@@ -46,7 +46,7 @@ const usuariosFirmantes = new Map();
 for (const inmersion of libro) {
   if (inmersion.quien_firma && !usuariosFirmantes.has(inmersion.quien_firma)) {
     // Obtener el usuario por userid
-    const firmanteResult = await actions.getUsuarioByUserId({ userId: String(inmersion.quien_firma) });
+    const firmanteResult = await Astro.callAction(actions.getUsuarioByUserId, { userId: String(inmersion.quien_firma) });
     const firmante = firmanteResult.data;
     if (firmante) {
       const nombreCompleto = (firmante as any).first_name || (firmante as any).last_name

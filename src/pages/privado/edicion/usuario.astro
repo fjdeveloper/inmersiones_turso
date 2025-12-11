@@ -1,6 +1,6 @@
 ---
 import Privado from '@layouts/Privado.astro';
-import { server as actions } from '@actions/index';
+import { actions } from 'astro:actions';
 
 const user = Astro.locals.auth()
 const userId = user?.userId

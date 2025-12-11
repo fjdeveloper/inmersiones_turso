@@ -1,6 +1,6 @@
 ---
 import Privado from '@layouts/Privado.astro';
-import { server as actions } from '@actions/index';
+import { actions } from 'astro:actions';
 
 const user = Astro.locals.auth();
 const userId = user?.userId;
@@ -26,13 +26,13 @@ if (!isAdmin) {
 }
 
 // Obtener todos los usuarios
-const usuariosResult = await actions.getAllUsuarios({});
+const usuariosResult = await Astro.callAction(actions.getAllUsuarios, {});
 const usuarios = usuariosResult.data || [];
 
 // Obtener el conteo de inmersiones para cada usuario
 const usuariosConInmersiones = await Promise.all(
   usuarios.map(async (usuario: any) => {
-    const conteoResult = usuario.userid ? await actions.getInmersionesCountByUser({ userId: usuario.userid }) : { data: 0 };
+    const conteoResult = usuario.userid ? await Astro.callAction(actions.getInmersionesCountByUser, { userId: usuario.userid }) : { data: 0 };
     const conteoInmersiones = conteoResult.data || 0;
     return { ...usuario, conteoInmersiones };
   })
