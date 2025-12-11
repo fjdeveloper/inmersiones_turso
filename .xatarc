@@ -1,6 +1,0 @@
-{
-  "databaseURL": "https://appinmersiones-fjdeveloper-s-workspace-ada2iu.eu-central-1.xata.sh/db/inmersiones",
-  "codegen": {
-    "output": "src/xata.ts"
-  }
-}

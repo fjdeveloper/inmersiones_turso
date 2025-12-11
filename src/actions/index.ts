@@ -8,16 +8,139 @@ export const server = {
   getOrCreateUser: defineAction({
     input: z.object({ userId: z.string() }),
     handler: async ({ userId }) => {
-      const result = await db.run(
-        sql`SELECT * FROM Usuarios WHERE userid = ${userId}`
-      );
-      if (result.rows[0]) return result.rows[0];
+      try {
+        // Obtener datos de Clerk para tener información completa
+        const response = await fetch(
+          `https://api.clerk.com/v1/users/${userId}`,
+          {
+            headers: {
+              Authorization: `Bearer ${import.meta.env.CLERK_SECRET_KEY}`,
+            },
+          }
+        );
 
-      await db.run(sql`INSERT INTO Usuarios (userid) VALUES (${userId})`);
-      const newUser = await db.run(
-        sql`SELECT * FROM Usuarios WHERE userid = ${userId}`
-      );
-      return newUser.rows[0];
+        if (!response.ok) {
+          throw new Error(
+            `Error al obtener datos de Clerk: ${response.status}`
+          );
+        }
+
+        const data = await response.json();
+        const { first_name, last_name, email_addresses, phone_numbers } = data;
+        const email = email_addresses?.[0]?.email_address || '';
+        const phone = phone_numbers?.[0]?.phone_number || '';
+
+        if (!email) {
+          throw new Error(
+            'No se pudo obtener el email del usuario desde Clerk'
+          );
+        }
+
+        // Buscar usuario existente por email
+        const resultByEmail = await db.run(
+          sql`SELECT * FROM Usuarios WHERE email = ${email}`
+        );
+        const usuarioExistentePorEmail = resultByEmail.rows[0];
+
+        if (usuarioExistentePorEmail) {
+          console.log(
+            'Usuario encontrado por email:',
+            usuarioExistentePorEmail.email
+          );
+
+          // Si el userid es diferente, actualizarlo
+          if (usuarioExistentePorEmail.userid !== userId) {
+            console.log(
+              `Actualizando userid de ${usuarioExistentePorEmail.userid} a ${userId}`
+            );
+
+            await db.run(sql`
+              UPDATE Usuarios
+              SET userid = ${userId},
+                  first_name = ${
+                    first_name || usuarioExistentePorEmail.first_name
+                  },
+                  last_name = ${
+                    last_name || usuarioExistentePorEmail.last_name
+                  },
+                  phone = ${phone || usuarioExistentePorEmail.phone}
+              WHERE email = ${email}
+            `);
+
+            const updatedResult = await db.run(
+              sql`SELECT * FROM Usuarios WHERE email = ${email}`
+            );
+            console.log('Usuario actualizado:', updatedResult.rows[0]);
+            return updatedResult.rows[0];
+          }
+
+          // Si el userid ya es correcto, solo actualizar otros datos si han cambiado
+          await db.run(sql`
+            UPDATE Usuarios
+            SET first_name = ${
+              first_name || usuarioExistentePorEmail.first_name
+            },
+                last_name = ${last_name || usuarioExistentePorEmail.last_name},
+                phone = ${phone || usuarioExistentePorEmail.phone}
+            WHERE email = ${email}
+          `);
+
+          const updatedResult = await db.run(
+            sql`SELECT * FROM Usuarios WHERE email = ${email}`
+          );
+          console.log(
+            'Usuario actualizado (sin cambio de userid):',
+            updatedResult.rows[0]
+          );
+          return updatedResult.rows[0];
+        }
+
+        // Si no existe por email, verificar si existe por userid (por compatibilidad)
+        const resultByUserId = await db.run(
+          sql`SELECT * FROM Usuarios WHERE userid = ${userId}`
+        );
+        const usuarioExistentePorUserId = resultByUserId.rows[0];
+
+        if (usuarioExistentePorUserId) {
+          // Actualizar el email y otros datos
+          await db.run(sql`
+            UPDATE Usuarios
+            SET email = ${email},
+                first_name = ${
+                  first_name || usuarioExistentePorUserId.first_name
+                },
+                last_name = ${last_name || usuarioExistentePorUserId.last_name},
+                phone = ${phone || usuarioExistentePorUserId.phone}
+            WHERE userid = ${userId}
+          `);
+
+          const updatedResult = await db.run(
+            sql`SELECT * FROM Usuarios WHERE userid = ${userId}`
+          );
+          console.log(
+            'Usuario encontrado por userid, email actualizado:',
+            updatedResult.rows[0]
+          );
+          return updatedResult.rows[0];
+        }
+
+        // Si no existe ni por email ni por userid, crear nuevo usuario
+        await db.run(sql`
+          INSERT INTO Usuarios (userid, first_name, last_name, email, phone)
+          VALUES (${userId}, ${first_name || ''}, ${
+          last_name || ''
+        }, ${email}, ${phone || ''})
+        `);
+
+        const newUserResult = await db.run(
+          sql`SELECT * FROM Usuarios WHERE userid = ${userId}`
+        );
+        console.log('Nuevo usuario creado:', newUserResult.rows[0]);
+        return newUserResult.rows[0];
+      } catch (error) {
+        console.error('Error al obtener o crear usuario:', error);
+        throw error;
+      }
     },
   }),
 
