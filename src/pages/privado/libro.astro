@@ -141,7 +141,7 @@ for (const inmersion of libro) {
               <div>
                 <p class="text-gray-400 text-sm">Fecha</p>
                 <p class="text-white font-medium">
-                  {item.fecha ? new Date(String(item.fecha)).toLocaleDateString('es-ES', {
+                  {item.fecha ? new Date(Number(item.fecha)).toLocaleDateString('es-ES', {
                     year: 'numeric',
                     month: 'long',
                     day: 'numeric'

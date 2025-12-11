@@ -164,7 +164,7 @@
               </div>
               <div>
                 <label class="text-sm text-gray-400">Fecha</label>
-                <p class="text-white">${inmersion.fecha ? new Date(inmersion.fecha).toLocaleDateString('es-ES') : 'No especificada'}</p>
+                <p class="text-white">${inmersion.fecha ? new Date(Number(inmersion.fecha)).toLocaleDateString('es-ES') : 'No especificada'}</p>
               </div>
               <div>
                 <label class="text-sm text-gray-400">Hora de inicio</label>

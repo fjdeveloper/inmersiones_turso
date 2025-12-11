@@ -96,7 +96,7 @@ const otrosUsuarios = otrosUsuariosResult.data || [];
               id="fecha"
               name="fecha"
               required
-              value={inmersion.fecha ? new Date(String(inmersion.fecha)).toISOString().split('T')[0] : ''}
+              value={inmersion.fecha ? new Date(Number(inmersion.fecha)).toISOString().split('T')[0] : ''}
               class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
             >
           </div>

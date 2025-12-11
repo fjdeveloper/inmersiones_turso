@@ -153,7 +153,7 @@ if (!targetUser) {
                   <td class="px-6 py-4">
                     <span class="text-gray-300">
                       {inmersion.fecha
-                        ? new Date(String(inmersion.fecha)).toLocaleDateString('es-ES')
+                        ? new Date(Number(inmersion.fecha)).toLocaleDateString('es-ES')
                         : 'No especificada'
                       }
                     </span>
@@ -218,7 +218,7 @@ if (!targetUser) {
           <div class="text-center">
             <p class="text-2xl font-bold text-yellow-400">
               {inmersiones.length > 0 && inmersiones[0].fecha
-                ? new Date(String(inmersiones[0].fecha)).toLocaleDateString('es-ES')
+                ? new Date(Number(inmersiones[0].fecha)).toLocaleDateString('es-ES')
                 : 'N/A'
               }
             </p>

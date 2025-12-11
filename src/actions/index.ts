@@ -286,6 +286,9 @@ export const server = {
       notas: z.string().optional(),
     }),
     handler: async (data) => {
+      // Convertir fecha a timestamp (milisegundos)
+      const fechaTimestamp = data.fecha.getTime();
+
       await db.run(sql`
         INSERT INTO Libros (
           userid, usuarioid, numero, titulo, fecha, hora_inicio,
@@ -295,7 +298,7 @@ export const server = {
           segunda_parada_metros, segunda_parada_minutos, tercera_parada_metros,
           tercera_parada_minutos, quien_firma, titulo_firma, notas
         ) VALUES (
-          ${data.userid}, ${data.userid}, ${data.numero}, ${data.titulo}, ${data.fecha}, ${data.hora_inicio},
+          ${data.userid}, ${data.userid}, ${data.numero}, ${data.titulo}, ${fechaTimestamp}, ${data.hora_inicio},
           ${data.profundidad}, ${data.duracion}, ${data.lugar}, ${data.municipio}, ${data.provincia}, ${data.pais},
           ${data.companeros}, ${data.tipo}, ${data.nitrox}, ${data.desde}, ${data.visibilidad}, ${data.corriente},
           ${data.temperatura}, ${data.primera_parada_metros}, ${data.primera_parada_minutos},
@@ -381,10 +384,13 @@ export const server = {
       notas: z.string().optional(),
     }),
     handler: async ({ id, ...data }) => {
+      // Convertir fecha a timestamp (milisegundos)
+      const fechaTimestamp = data.fecha.getTime();
+
       await db.run(sql`
         UPDATE Libros SET
           userid = ${data.userid}, usuarioid = ${data.userid}, numero = ${data.numero},
-          titulo = ${data.titulo}, fecha = ${data.fecha}, hora_inicio = ${data.hora_inicio},
+          titulo = ${data.titulo}, fecha = ${fechaTimestamp}, hora_inicio = ${data.hora_inicio},
           profundidad = ${data.profundidad}, duracion = ${data.duracion}, lugar = ${data.lugar},
           municipio = ${data.municipio}, provincia = ${data.provincia}, pais = ${data.pais},
           companeros = ${data.companeros}, tipo = ${data.tipo}, nitrox = ${data.nitrox},
@@ -465,7 +471,7 @@ export const server = {
       const formatFecha = (fecha: any) => {
         if (!fecha) return '';
         try {
-          return new Date(fecha).toLocaleDateString('es-ES');
+          return new Date(Number(fecha)).toLocaleDateString('es-ES');
         } catch {
           return String(fecha);
         }
