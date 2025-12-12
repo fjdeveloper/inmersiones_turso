@@ -565,7 +565,7 @@ const otrosUsuarios = otrosUsuariosResult.data || [];
               >
                 <option value="">Seleccionar firmante</option>
                 {otrosUsuarios.map((usuario) => (
-                  <option value={String(usuario.id)}>
+                  <option value={String(usuario.userid)}>
                     {`${usuario.first_name} ${usuario.last_name}`.trim()}
                   </option>
                 ))}
