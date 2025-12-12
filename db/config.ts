@@ -9,6 +9,8 @@ export const Usuarios = defineTable({
     first_name: column.text({ optional: true }),
     last_name: column.text({ optional: true }),
     phone: column.text({ optional: true }),
+    createdAt: column.date({ optional: true }),
+    updatedAt: column.date({ optional: true }),
   },
 });
 
@@ -47,6 +49,8 @@ export const Libros = defineTable({
     quien_firma: column.text({ optional: true }),
     titulo_firma: column.text({ optional: true }),
     notas: column.text({ optional: true }),
+    createdAt: column.date({ optional: true }),
+    updatedAt: column.date({ optional: true }),
   },
   indexes: {
     userid_idx: { on: ['userid'], unique: false },

@@ -54,6 +54,7 @@ export const server = {
               `Actualizando userid de ${usuarioExistentePorEmail.userid} a ${userId}`
             );
 
+            const now = Date.now();
             await db.run(sql`
               UPDATE Usuarios
               SET userid = ${userId},
@@ -63,7 +64,8 @@ export const server = {
                   last_name = ${
                     last_name || usuarioExistentePorEmail.last_name
                   },
-                  phone = ${phone || usuarioExistentePorEmail.phone}
+                  phone = ${phone || usuarioExistentePorEmail.phone},
+                  updatedAt = ${now}
               WHERE email = ${email}
             `);
 
@@ -75,13 +77,15 @@ export const server = {
           }
 
           // Si el userid ya es correcto, solo actualizar otros datos si han cambiado
+          const now = Date.now();
           await db.run(sql`
             UPDATE Usuarios
             SET first_name = ${
               first_name || usuarioExistentePorEmail.first_name
             },
                 last_name = ${last_name || usuarioExistentePorEmail.last_name},
-                phone = ${phone || usuarioExistentePorEmail.phone}
+                phone = ${phone || usuarioExistentePorEmail.phone},
+                updatedAt = ${now}
             WHERE email = ${email}
           `);
 
@@ -103,6 +107,7 @@ export const server = {
 
         if (usuarioExistentePorUserId) {
           // Actualizar el email y otros datos
+          const now = Date.now();
           await db.run(sql`
             UPDATE Usuarios
             SET email = ${email},
@@ -110,7 +115,8 @@ export const server = {
                   first_name || usuarioExistentePorUserId.first_name
                 },
                 last_name = ${last_name || usuarioExistentePorUserId.last_name},
-                phone = ${phone || usuarioExistentePorUserId.phone}
+                phone = ${phone || usuarioExistentePorUserId.phone},
+                updatedAt = ${now}
             WHERE userid = ${userId}
           `);
 
@@ -131,12 +137,13 @@ export const server = {
         );
         const maxId = maxIdResult.rows[0]?.maxId;
         const nextId = (typeof maxId === 'number' ? maxId : 0) + 1;
+        const now = Date.now();
 
         await db.run(sql`
-          INSERT INTO Usuarios (id, userid, first_name, last_name, email, phone)
+          INSERT INTO Usuarios (id, userid, first_name, last_name, email, phone, createdAt, updatedAt)
           VALUES (${nextId}, ${userId}, ${first_name || ''}, ${
           last_name || ''
-        }, ${email}, ${phone || ''})
+        }, ${email}, ${phone || ''}, ${now}, ${now})
         `);
 
         const newUserResult = await db.run(
@@ -169,6 +176,8 @@ export const server = {
         sets.push(`last_name = '${last_name.replace(/'/g, "''")}'`);
       if (phone !== undefined)
         sets.push(`phone = '${phone.replace(/'/g, "''")}'`);
+
+      sets.push(`updatedAt = ${Date.now()}`);
 
       if (sets.length > 0) {
         const query = sql.raw(
@@ -301,6 +310,7 @@ export const server = {
 
       // Convertir fecha a timestamp (milisegundos)
       const fechaTimestamp = data.fecha.getTime();
+      const now = Date.now();
 
       await db.run(sql`
         INSERT INTO Libros (
@@ -309,14 +319,14 @@ export const server = {
           companeros, tipo, nitrox, desde, visibilidad, corriente,
           temperatura, primera_parada_metros, primera_parada_minutos,
           segunda_parada_metros, segunda_parada_minutos, tercera_parada_metros,
-          tercera_parada_minutos, quien_firma, titulo_firma, notas
+          tercera_parada_minutos, quien_firma, titulo_firma, notas, createdAt, updatedAt
         ) VALUES (
           ${data.userid}, ${usuarioid}, ${data.numero}, ${data.titulo}, ${fechaTimestamp}, ${data.hora_inicio},
           ${data.profundidad}, ${data.duracion}, ${data.lugar}, ${data.municipio}, ${data.provincia}, ${data.pais},
           ${data.companeros}, ${data.tipo}, ${data.nitrox}, ${data.desde}, ${data.visibilidad}, ${data.corriente},
           ${data.temperatura}, ${data.primera_parada_metros}, ${data.primera_parada_minutos},
           ${data.segunda_parada_metros}, ${data.segunda_parada_minutos}, ${data.tercera_parada_metros},
-          ${data.tercera_parada_minutos}, ${data.quien_firma}, ${data.titulo_firma}, ${data.notas}
+          ${data.tercera_parada_minutos}, ${data.quien_firma}, ${data.titulo_firma}, ${data.notas}, ${now}, ${now}
         )
       `);
 
@@ -405,6 +415,7 @@ export const server = {
 
       // Convertir fecha a timestamp (milisegundos)
       const fechaTimestamp = data.fecha.getTime();
+      const now = Date.now();
 
       await db.run(sql`
         UPDATE Libros SET
@@ -418,7 +429,7 @@ export const server = {
           primera_parada_minutos = ${data.primera_parada_minutos}, segunda_parada_metros = ${data.segunda_parada_metros},
           segunda_parada_minutos = ${data.segunda_parada_minutos}, tercera_parada_metros = ${data.tercera_parada_metros},
           tercera_parada_minutos = ${data.tercera_parada_minutos}, quien_firma = ${data.quien_firma},
-          titulo_firma = ${data.titulo_firma}, notas = ${data.notas}
+          titulo_firma = ${data.titulo_firma}, notas = ${data.notas}, updatedAt = ${now}
         WHERE id = ${id}
       `);
 

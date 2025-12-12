@@ -117,6 +117,7 @@ const usuariosConInmersiones = await Promise.all(
                 <th class="px-6 py-4 text-sm font-medium text-gray-300">Teléfono</th>
                 <th class="px-6 py-4 text-sm font-medium text-gray-300">Inmersiones</th>
                 <th class="px-6 py-4 text-sm font-medium text-gray-300">Fecha Registro</th>
+                <th class="px-6 py-4 text-sm font-medium text-gray-300">Último Login</th>
                 <th class="px-6 py-4 text-sm font-medium text-gray-300">Acciones</th>
               </tr>
             </thead>
@@ -159,8 +160,22 @@ const usuariosConInmersiones = await Promise.all(
                   </td>
                   <td class="px-6 py-4">
                     <span class="text-gray-300 text-sm">
-                      {usuario.xata?.createdAt
-                        ? new Date(usuario.xata.createdAt).toLocaleDateString('es-ES', {
+                      {usuario.createdAt
+                        ? new Date(Number(usuario.createdAt)).toLocaleDateString('es-ES', {
+                            year: 'numeric',
+                            month: 'short',
+                            day: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit'
+                          })
+                        : 'No disponible'
+                      }
+                    </span>
+                  </td>
+                  <td class="px-6 py-4">
+                    <span class="text-gray-300 text-sm">
+                      {usuario.updatedAt
+                        ? new Date(Number(usuario.updatedAt)).toLocaleDateString('es-ES', {
                             year: 'numeric',
                             month: 'short',
                             day: 'numeric',
