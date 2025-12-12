@@ -148,6 +148,19 @@ export const PUT: APIRoute = async (context) => {
       );
     }
 
+    // Convertir inmersion_id a número
+    const inmersion_id = parseInt(body.inmersion_id);
+    if (isNaN(inmersion_id)) {
+      return new Response(
+        JSON.stringify({
+          message: 'ID de inmersión inválido',
+        }),
+        {
+          status: 400,
+        }
+      );
+    }
+
     // pasa string fecha a Date
     if (body.fecha) {
       body.fecha = new Date(body.fecha);
@@ -159,7 +172,7 @@ export const PUT: APIRoute = async (context) => {
     const Registro = createRegistroSchema();
 
     // Crear copia sin el campo inmersion_id para validación
-    const { inmersion_id, ...dataToValidate } = body;
+    const { inmersion_id: _, ...dataToValidate } = body;
 
     const parsedData = Registro.safeParse(dataToValidate);
     if (!parsedData.success) {
@@ -199,7 +212,12 @@ export const PUT: APIRoute = async (context) => {
       }
 
       // Verificar si el número de inmersión cambió y ya existe otro con ese número
-      if (parsedData.data.numero !== inmersionExistente.numero) {
+      const numeroExistente =
+        typeof inmersionExistente.numero === 'number'
+          ? inmersionExistente.numero
+          : parseInt(String(inmersionExistente.numero));
+
+      if (parsedData.data.numero !== numeroExistente) {
         const inmersionConMismoNumeroResult = await context.callAction(
           actions.verificarNumeroInmersionDuplicado,
           {

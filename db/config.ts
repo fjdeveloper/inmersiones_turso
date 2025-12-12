@@ -3,7 +3,8 @@ import { defineDb, defineTable, column } from 'astro:db';
 // Tabla de Usuarios
 export const Usuarios = defineTable({
   columns: {
-    userid: column.text({ primaryKey: true, unique: true }),
+    id: column.number({ primaryKey: true }),
+    userid: column.text({ unique: true }),
     email: column.text({ optional: true }),
     first_name: column.text({ optional: true }),
     last_name: column.text({ optional: true }),
@@ -15,8 +16,11 @@ export const Usuarios = defineTable({
 export const Libros = defineTable({
   columns: {
     id: column.number({ primaryKey: true }),
-    userid: column.text({ references: () => Usuarios.columns.userid }),
-    usuarioid: column.text({ optional: true }),
+    userid: column.text(),
+    usuarioid: column.number({
+      optional: true,
+      references: () => Usuarios.columns.id,
+    }),
     numero: column.number(),
     titulo: column.text(),
     fecha: column.date(),

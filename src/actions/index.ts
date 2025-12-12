@@ -125,9 +125,16 @@ export const server = {
         }
 
         // Si no existe ni por email ni por userid, crear nuevo usuario
+        // Obtener el próximo id disponible
+        const maxIdResult = await db.run(
+          sql`SELECT MAX(id) as maxId FROM Usuarios`
+        );
+        const maxId = maxIdResult.rows[0]?.maxId;
+        const nextId = (typeof maxId === 'number' ? maxId : 0) + 1;
+
         await db.run(sql`
-          INSERT INTO Usuarios (userid, first_name, last_name, email, phone)
-          VALUES (${userId}, ${first_name || ''}, ${
+          INSERT INTO Usuarios (id, userid, first_name, last_name, email, phone)
+          VALUES (${nextId}, ${userId}, ${first_name || ''}, ${
           last_name || ''
         }, ${email}, ${phone || ''})
         `);
@@ -286,6 +293,12 @@ export const server = {
       notas: z.string().optional(),
     }),
     handler: async (data) => {
+      // Obtener el id numérico del usuario
+      const userResult = await db.run(
+        sql`SELECT id FROM Usuarios WHERE userid = ${data.userid}`
+      );
+      const usuarioid = userResult.rows[0]?.id;
+
       // Convertir fecha a timestamp (milisegundos)
       const fechaTimestamp = data.fecha.getTime();
 
@@ -298,7 +311,7 @@ export const server = {
           segunda_parada_metros, segunda_parada_minutos, tercera_parada_metros,
           tercera_parada_minutos, quien_firma, titulo_firma, notas
         ) VALUES (
-          ${data.userid}, ${data.userid}, ${data.numero}, ${data.titulo}, ${fechaTimestamp}, ${data.hora_inicio},
+          ${data.userid}, ${usuarioid}, ${data.numero}, ${data.titulo}, ${fechaTimestamp}, ${data.hora_inicio},
           ${data.profundidad}, ${data.duracion}, ${data.lugar}, ${data.municipio}, ${data.provincia}, ${data.pais},
           ${data.companeros}, ${data.tipo}, ${data.nitrox}, ${data.desde}, ${data.visibilidad}, ${data.corriente},
           ${data.temperatura}, ${data.primera_parada_metros}, ${data.primera_parada_minutos},
@@ -384,12 +397,18 @@ export const server = {
       notas: z.string().optional(),
     }),
     handler: async ({ id, ...data }) => {
+      // Obtener el id numérico del usuario
+      const userResult = await db.run(
+        sql`SELECT id FROM Usuarios WHERE userid = ${data.userid}`
+      );
+      const usuarioid = userResult.rows[0]?.id;
+
       // Convertir fecha a timestamp (milisegundos)
       const fechaTimestamp = data.fecha.getTime();
 
       await db.run(sql`
         UPDATE Libros SET
-          userid = ${data.userid}, usuarioid = ${data.userid}, numero = ${data.numero},
+          userid = ${data.userid}, usuarioid = ${usuarioid}, numero = ${data.numero},
           titulo = ${data.titulo}, fecha = ${fechaTimestamp}, hora_inicio = ${data.hora_inicio},
           profundidad = ${data.profundidad}, duracion = ${data.duracion}, lugar = ${data.lugar},
           municipio = ${data.municipio}, provincia = ${data.provincia}, pais = ${data.pais},
