@@ -165,7 +165,7 @@ const usuariosConInmersiones = await Promise.all(
                   </p>
                 </div>
 
-                <div class="grid grid-cols-2 gap-3 pt-2 border-t border-gray-600">
+                <div class="grid grid-cols-3 gap-2 pt-2 border-t border-gray-600">
                   <div>
                     <div class="text-gray-400 text-xs mb-1">Registro</div>
                     {usuario.createdAt
@@ -184,6 +184,22 @@ const usuariosConInmersiones = await Promise.all(
 
                   <div>
                     <div class="text-gray-400 text-xs mb-1">Último Login</div>
+                    {usuario.loginAt
+                      ? (() => {
+                          const date = new Date(Number(usuario.loginAt));
+                          return (
+                            <div class="text-white text-xs">
+                              <div class="font-medium">{date.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: '2-digit' })}</div>
+                              <div class="text-gray-400">{date.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}</div>
+                            </div>
+                          );
+                        })()
+                      : <div class="text-gray-400 text-xs">N/D</div>
+                    }
+                  </div>
+
+                  <div>
+                    <div class="text-gray-400 text-xs mb-1">Actualizado</div>
                     {usuario.updatedAt
                       ? (() => {
                           const date = new Date(Number(usuario.updatedAt));

@@ -55,19 +55,36 @@ export const server = {
             );
 
             const now = Date.now();
-            await db.run(sql`
-              UPDATE Usuarios
-              SET userid = ${userId},
-                  first_name = ${
-                    first_name || usuarioExistentePorEmail.first_name
-                  },
-                  last_name = ${
-                    last_name || usuarioExistentePorEmail.last_name
-                  },
-                  phone = ${phone || usuarioExistentePorEmail.phone},
-                  updatedAt = ${now}
-              WHERE email = ${email}
-            `);
+            // Verificar si hay cambios en otros datos
+            const hasDataChanges =
+              (first_name &&
+                first_name !== usuarioExistentePorEmail.first_name) ||
+              (last_name && last_name !== usuarioExistentePorEmail.last_name) ||
+              (phone && phone !== usuarioExistentePorEmail.phone);
+
+            if (hasDataChanges) {
+              await db.run(sql`
+                UPDATE Usuarios
+                SET userid = ${userId},
+                    first_name = ${
+                      first_name || usuarioExistentePorEmail.first_name
+                    },
+                    last_name = ${
+                      last_name || usuarioExistentePorEmail.last_name
+                    },
+                    phone = ${phone || usuarioExistentePorEmail.phone},
+                    updatedAt = ${now},
+                    loginAt = ${now}
+                WHERE email = ${email}
+              `);
+            } else {
+              await db.run(sql`
+                UPDATE Usuarios
+                SET userid = ${userId},
+                    loginAt = ${now}
+                WHERE email = ${email}
+              `);
+            }
 
             const updatedResult = await db.run(
               sql`SELECT * FROM Usuarios WHERE email = ${email}`
@@ -76,18 +93,36 @@ export const server = {
             return updatedResult.rows[0];
           }
 
-          // Si el userid ya es correcto, solo actualizar otros datos si han cambiado
+          // Si el userid ya es correcto, verificar si hay cambios en los datos
           const now = Date.now();
-          await db.run(sql`
-            UPDATE Usuarios
-            SET first_name = ${
-              first_name || usuarioExistentePorEmail.first_name
-            },
-                last_name = ${last_name || usuarioExistentePorEmail.last_name},
-                phone = ${phone || usuarioExistentePorEmail.phone},
-                updatedAt = ${now}
-            WHERE email = ${email}
-          `);
+          const hasDataChanges =
+            (first_name &&
+              first_name !== usuarioExistentePorEmail.first_name) ||
+            (last_name && last_name !== usuarioExistentePorEmail.last_name) ||
+            (phone && phone !== usuarioExistentePorEmail.phone);
+
+          if (hasDataChanges) {
+            await db.run(sql`
+              UPDATE Usuarios
+              SET first_name = ${
+                first_name || usuarioExistentePorEmail.first_name
+              },
+                  last_name = ${
+                    last_name || usuarioExistentePorEmail.last_name
+                  },
+                  phone = ${phone || usuarioExistentePorEmail.phone},
+                  updatedAt = ${now},
+                  loginAt = ${now}
+              WHERE email = ${email}
+            `);
+          } else {
+            // Solo actualizar loginAt si no hay cambios en los datos
+            await db.run(sql`
+              UPDATE Usuarios
+              SET loginAt = ${now}
+              WHERE email = ${email}
+            `);
+          }
 
           const updatedResult = await db.run(
             sql`SELECT * FROM Usuarios WHERE email = ${email}`
@@ -108,17 +143,35 @@ export const server = {
         if (usuarioExistentePorUserId) {
           // Actualizar el email y otros datos
           const now = Date.now();
-          await db.run(sql`
-            UPDATE Usuarios
-            SET email = ${email},
-                first_name = ${
-                  first_name || usuarioExistentePorUserId.first_name
-                },
-                last_name = ${last_name || usuarioExistentePorUserId.last_name},
-                phone = ${phone || usuarioExistentePorUserId.phone},
-                updatedAt = ${now}
-            WHERE userid = ${userId}
-          `);
+          const hasDataChanges =
+            (email && email !== usuarioExistentePorUserId.email) ||
+            (first_name &&
+              first_name !== usuarioExistentePorUserId.first_name) ||
+            (last_name && last_name !== usuarioExistentePorUserId.last_name) ||
+            (phone && phone !== usuarioExistentePorUserId.phone);
+
+          if (hasDataChanges) {
+            await db.run(sql`
+              UPDATE Usuarios
+              SET email = ${email},
+                  first_name = ${
+                    first_name || usuarioExistentePorUserId.first_name
+                  },
+                  last_name = ${
+                    last_name || usuarioExistentePorUserId.last_name
+                  },
+                  phone = ${phone || usuarioExistentePorUserId.phone},
+                  updatedAt = ${now},
+                  loginAt = ${now}
+              WHERE userid = ${userId}
+            `);
+          } else {
+            await db.run(sql`
+              UPDATE Usuarios
+              SET loginAt = ${now}
+              WHERE userid = ${userId}
+            `);
+          }
 
           const updatedResult = await db.run(
             sql`SELECT * FROM Usuarios WHERE userid = ${userId}`
@@ -140,10 +193,10 @@ export const server = {
         const now = Date.now();
 
         await db.run(sql`
-          INSERT INTO Usuarios (id, userid, first_name, last_name, email, phone, createdAt, updatedAt)
+          INSERT INTO Usuarios (id, userid, first_name, last_name, email, phone, createdAt, updatedAt, loginAt)
           VALUES (${nextId}, ${userId}, ${first_name || ''}, ${
           last_name || ''
-        }, ${email}, ${phone || ''}, ${now}, ${now})
+        }, ${email}, ${phone || ''}, ${now}, ${now}, ${now})
         `);
 
         const newUserResult = await db.run(

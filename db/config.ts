@@ -11,6 +11,7 @@ export const Usuarios = defineTable({
     phone: column.text({ optional: true }),
     createdAt: column.date({ optional: true }),
     updatedAt: column.date({ optional: true }),
+    loginAt: column.date({ optional: true }),
   },
 });
 
