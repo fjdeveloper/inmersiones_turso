@@ -5,19 +5,12 @@ import type { APIRoute } from 'astro';
 import { z } from 'astro:content';
 
 // Esquema de validación para actualizar usuario
-const updateUserSchema = z
-  .object({
-    userid: z.string().min(1, 'El ID de usuario es obligatorio'),
-    first_name: z.string().min(1, 'El nombre es obligatorio').optional(),
-    last_name: z.string().min(1, 'El apellido es obligatorio').optional(),
-  })
-  .refine(
-    (data) => data.first_name !== undefined || data.last_name !== undefined,
-    {
-      message:
-        'Debe proporcionar al menos first_name o last_name para actualizar',
-    }
-  );
+const updateUserSchema = z.object({
+  userid: z.string().min(1, 'El ID de usuario es obligatorio'),
+  first_name: z.string().min(1, 'El campo Nombre es obligatorio'),
+  last_name: z.string().min(1, 'El campo Apellidos es obligatorio'),
+  phone: z.string().optional(),
+});
 
 export const PUT: APIRoute = async (context) => {
   const { request } = context;
@@ -43,12 +36,17 @@ export const PUT: APIRoute = async (context) => {
     }
 
     try {
-      const { userid, first_name, last_name } = parsedData.data;
+      const { userid, first_name, last_name, phone } = parsedData.data;
 
       // Preparar datos para actualizar
-      const updateData: { first_name?: string; last_name?: string } = {};
+      const updateData: {
+        first_name?: string;
+        last_name?: string;
+        phone?: string;
+      } = {};
       if (first_name !== undefined) updateData.first_name = first_name;
       if (last_name !== undefined) updateData.last_name = last_name;
+      if (phone !== undefined) updateData.phone = phone;
 
       // Actualizar el usuario con los datos proporcionados
       const usuarioActualizadoResult = await context.callAction(
@@ -74,6 +72,7 @@ export const PUT: APIRoute = async (context) => {
             userid: usuarioActualizado.userid,
             first_name: usuarioActualizado.first_name,
             last_name: usuarioActualizado.last_name,
+            phone: usuarioActualizado.phone,
           },
         }),
         {

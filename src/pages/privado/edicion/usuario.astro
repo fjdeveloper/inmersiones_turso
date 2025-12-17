@@ -30,7 +30,7 @@ if (!usuario) {
       <div class="flex items-center space-x-2">
         <span class="text-blue-400">ℹ️</span>
         <span class="text-sm text-blue-100">
-          Actualiza tu nombre y apellido para que otros usuarios puedan identificarte correctamente.
+          Los campos marcados con <span class="text-red-400">*</span> son obligatorios. Debes completar tanto tu nombre como apellidos.
         </span>
       </div>
     </div>
@@ -76,7 +76,7 @@ if (!usuario) {
         <div class="space-y-2">
           <label for="first_name" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
             <span class="text-blue-400">👤</span>
-            <span>Nombre</span>
+            <span>Nombre <span class="text-red-400">*</span></span>
           </label>
           <input
             type="text"
@@ -92,7 +92,7 @@ if (!usuario) {
         <div class="space-y-2">
           <label for="last_name" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
             <span class="text-green-400">👤</span>
-            <span>Apellidos</span>
+            <span>Apellidos <span class="text-red-400">*</span></span>
           </label>
           <input
             type="text"
@@ -100,6 +100,22 @@ if (!usuario) {
             name="last_name"
             value={usuario.last_name ? String(usuario.last_name) : ''}
             placeholder="Ingresa tu apellido"
+            class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
+          >
+        </div>
+
+        <!-- Teléfono -->
+        <div class="space-y-2">
+          <label for="phone" class="flex items-center space-x-2 text-sm font-medium text-gray-200">
+            <span class="text-purple-400">📱</span>
+            <span>Teléfono</span>
+          </label>
+          <input
+            type="tel"
+            id="phone"
+            name="phone"
+            value={usuario.phone ? String(usuario.phone) : ''}
+            placeholder="Ingresa tu número de teléfono"
             class="w-full px-4 py-3 bg-gray-700 border-2 border-gray-600 text-white placeholder-gray-400 rounded-lg shadow-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 transition-all duration-200"
           >
         </div>
@@ -116,13 +132,6 @@ if (!usuario) {
               <span class="text-sm text-gray-400">Email:</span>
               <span class="text-sm text-white">{usuario.email || 'No especificado'}</span>
             </div>
-
-            {usuario.phone && (
-              <div class="flex items-center justify-between p-3 bg-gray-700/30 rounded-lg">
-                <span class="text-sm text-gray-400">Teléfono:</span>
-                <span class="text-sm text-white">{usuario.phone}</span>
-              </div>
-            )}
           </div>
         </div>
 
@@ -192,16 +201,22 @@ if (!usuario) {
   }
 
   // Función para validar el formulario
-  function validarFormulario(firstName: string, lastName: string): string | null {
-    if (!firstName.trim() && !lastName.trim()) {
-      return 'Debes proporcionar al menos un nombre o apellido';
+  function validarFormulario(firstName: string, lastName: string, phone: string): string | null {
+    // Validar campos obligatorios
+    if (!firstName.trim()) {
+      return 'El campo Nombre es obligatorio';
     }
 
-    if (firstName.trim() && firstName.trim().length < 1) {
+    if (!lastName.trim()) {
+      return 'El campo Apellidos es obligatorio';
+    }
+
+    // Validar longitud mínima
+    if (firstName.trim().length < 1) {
       return 'El nombre debe tener al menos 1 carácter';
     }
 
-    if (lastName.trim() && lastName.trim().length < 1) {
+    if (lastName.trim().length < 1) {
       return 'El apellido debe tener al menos 1 carácter';
     }
 
@@ -221,7 +236,8 @@ if (!usuario) {
         // Validar datos antes de enviar
         const errorValidacion = validarFormulario(
           data.first_name as string,
-          data.last_name as string
+          data.last_name as string,
+          data.phone as string
         );
 
         if (errorValidacion) {
