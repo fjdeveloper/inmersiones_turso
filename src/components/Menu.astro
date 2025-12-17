@@ -34,7 +34,7 @@ if (userId) {
   <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     <div class="flex justify-between items-center h-20">
       <!-- Logo -->
-      <div class="flex-shrink-0">
+      <div class="shrink-0">
         <a href="https://www.grupopinomultiaventura.com/" title="Club Deportivo Grupo Pino Multiaventura" target="_blank">
           <Image src={logo} alt="Club Deportivo Grupo Pino Multiaventura" loading="eager" class="h-16 w-auto">
         </a>
@@ -69,8 +69,8 @@ if (userId) {
           <div class="hidden md:flex items-center space-x-4">
             {isAdmin && (
               <a href="/privado/usuarios" class={adminLinkClasses}>
-                <span>👑</span>
-                <span>Admin</span>
+                <span>⚙️</span>
+                <span>Panel de administración</span>
               </a>
             )}
           </div>
@@ -106,8 +106,8 @@ if (userId) {
         <SignedIn>
           {isAdmin && (
             <a href="/privado/usuarios" class={mobileAdminLinkClasses}>
-              <span>👑</span>
-              <span>Panel de Admin</span>
+              <span>⚙️</span>
+              <span>Panel de administración</span>
             </a>
           )}
         </SignedIn>
