@@ -12,7 +12,7 @@
     "@astrojs/check": "0.9.6",
     "@astrojs/db": "0.18.3",
     "@astrojs/netlify": "6.6.3",
-    "@clerk/astro": "2.16.8",
+    "@clerk/astro": "2.16.9",
     "@tailwindcss/vite": "4.1.18",
     "@xata.io/client": "0.30.1",
     "astro": "5.16.6",
